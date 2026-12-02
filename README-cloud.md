@@ -4,15 +4,24 @@
 
 OSG Cloud exposes the existing OmniSpatialGraph Multi graph engine as a single-owner, authenticated remote technical-memory service. It runs on one Cloudflare Worker and one isolated SQLite-backed Durable Object per registered knowledge domain, plus a small domain registry Durable Object. It preserves the upstream graph row format, canonical hashes, commit IDs, historical queries and typed retrieval, rather than introducing a second graph engine. It does not execute Orbiter/SpaceXpanse physics, transfer splat assets or replace native ChatGPT memory.
 
-**Status:** implementation candidate, currently blocked at core staging in this root-level checkout. Fresh Windows Node 24.14.1 checks passed 42 storage/routing/HTTP tests; staging failed before compilation. Earlier packaged build, integration and local workerd results are historical reports, not validation of this working tree. Real deployment, OAuth linking and ChatGPT acceptance remain unverified. See [current checkout evidence](docs/VALIDATION.md#current-checkout-analysis--2026-12-02). No formal OSG gate acceptance, legal clearance, free-plan performance or production security certification is claimed.
+**Status:** repaired experimental implementation with attributed independent local validation. The designated [current handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-02) records exact results, pending final reviews and remaining acceptance gaps. Earlier staging failures and packaged benchmarks remain historical evidence. No formal OSG gate acceptance, legal clearance, free-plan performance or production security certification is claimed.
 
 See [frozen scope](docs/SCOPE-v0.1.5.md) and [validation](docs/VALIDATION.md) for the exact changes and evidence.
 
 ## 1. Current checkout layout
 
-The current Git branch is **cloud**, based at commit **5b5b24717f949c415bb1b6c8dbf58372731d1629**. Cloud source, client, configuration and package metadata are at the repository root, not in a separate deployment directory. The working tree replaces root package metadata and the previous LanceDB storage test; it is not an additive overlay. Retained upstream source remains under the packages directory.
+The verified Git branch is **cloud**, HEAD **1151d9812917f974313718a9832b5726d7905305**, with uncommitted repairs. Cloud source, client, configuration and package metadata are at the repository root, not in a separate deployment directory. This is not an additive nested overlay. Retained upstream source remains under the packages directory.
 
-The [staging helper](scripts/stage-core.mjs) still resolves upstream input relative to its parent directory, so core preparation fails in this layout. Do not bypass baseline verification, reinstall dependencies, or assume the build works. Resolving the layout and restoring a reproducible local-CLI validation path require separately scoped implementation. See [validation](docs/VALIDATION.md#current-checkout-analysis--2026-12-02).
+The shared [source-layout resolver](scripts/source-layout.mjs) supports root and nested layouts, preferring the package root. The [staging helper](scripts/stage-core.mjs) retains pinned-ancestor, unchanged-core and source-hash checks. Use Node 24 and the following root commands; use the separate legacy build/test boundary for retained CLI sources. Root metadata does not restore the original publishable CLI package.
+
+```sh
+npm ci --ignore-scripts --include=optional --workspaces=false
+npm run typecheck
+npm test
+npm run build
+npm run test:legacy
+npm run test:worker
+```
 
 ## Historical overlay instructions — not applicable to this layout
 
@@ -66,7 +75,7 @@ These are instructions for the operator; no push is performed automatically.
 - Hypothesis-only agent writes; no approval, policy mutation, raw source ingestion, arbitrary SQL or deletion tools.
 - Verified export of original committed rows; remote import and cross-backend transfer acceptance deferred. No file synchronization, multi-master replication or merge protocol.
 
-Architecture and tradeoffs: [Architecture](docs/ARCHITECTURE.md). Setup: [Deployment and OAuth](docs/DEPLOYMENT.md). Acceptance and limitations: [Validation](docs/VALIDATION.md). API examples: [API](docs/API.md). Client integration guidance: [ChatGPT instructions](client/chatgpt-memory-instructions.md).
+Architecture and tradeoffs: [Architecture](docs/architecture.md). Setup: [Deployment and OAuth](docs/DEPLOYMENT.md). Acceptance and limitations: [Validation](docs/VALIDATION.md). API examples: [API](docs/API.md). Client integration guidance: [ChatGPT instructions](client/chatgpt-memory-instructions.md).
 
 ## 3. Deploy the first disposable memory graph
 
@@ -119,4 +128,4 @@ Export verified snapshots per domain regularly to operator-controlled encrypted 
 
 ## 5. License and evidence
 
-First-party cloud additions are intended for the repository's Apache-2.0 license. The pinned source retains its existing copyright/license headers. This overlay contains no third-party dependency binaries or vendored SDK code. Cloud dependency licenses and distribution obligations still require operator review; see [NOTICE](NOTICE.md). Research and source links are in [Architecture](docs/ARCHITECTURE.md).
+First-party cloud additions are intended for the repository's Apache-2.0 license. The pinned source retains its existing copyright/license headers. This overlay contains no third-party dependency binaries or vendored SDK code. Cloud dependency licenses and distribution obligations still require operator review; see [NOTICE](NOTICE.md). Research and source links are in [Architecture](docs/architecture.md).

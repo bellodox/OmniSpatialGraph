@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: Apache-2.0
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
+
+test('disposable workerd REST proof: provisioning, retry, recall, supersession, history, export and isolation survive restart',{timeout:120000},async()=>{
+  const directory=await mkdtemp(join(tmpdir(),'osg-worker-'));
+  const token='synthetic-local-proof-token-000000000000';
+  const options=convertV4MiniflareOptions({workers:[{name:'osg-local-proof',modules:true,scriptPath:resolve('.build/index.js'),compatibilityDate:'2026-12-01',compatibilityFlags:['nodejs_compat'],durableObjects:{OSG_MEMORY:{className:'OsgMemory',useSQLite:true},OSG_REGISTRY:{className:'OsgRegistry',useSQLite:true}},bindings:{RESOURCE_URL:'https://local.example.com/mcp',OSG_API_TOKEN:token,API_TOKEN_SCOPES:'osg:read osg:write osg:admin'}}]});
+  options.resourcePersistencePath=directory;
+  let runtime=new Miniflare(options);
+  const request=async(op,body,expected=200,headers={})=>{
+    const response=await runtime.dispatchFetch(`https://local.example.com/api/v1/${op}`,{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json',...headers},body:JSON.stringify(body)});
+    const value=await response.json();
+    assert.equal(response.status,expected,JSON.stringify(value));
+    return value;
+  };
+  try{
+    assert.equal((await request('status',{domain:'alpha'},404)).error.code,'UNKNOWN_DOMAIN');
+    for(const name of ['alpha','beta'])assert.equal((await request('create_domain',{name,description:'Synthetic local proof'})).result.domain.state,'ready');
+    assert.equal((await request('create_domain',{name:'alpha',description:'Synthetic local proof'})).result.domain.state,'ready');
+    const base={domain:'alpha',expected_head:'ROOT',idempotency_key:'local-proof-key-0001',task:'quartzmarker',decision:'Synthetic initial choice',outcome:'Test only',topics:[],tags:[],entities:[]};
+    const first=(await request('remember',base)).result;
+    const retry=(await request('remember',base)).result;
+    assert.equal(retry.idempotent,true);assert.equal(retry.commitId,first.commitId);
+    assert.equal((await request('remember',{...base,decision:'different'},409)).error.code,'IDEMPOTENCY_CONFLICT');
+    assert.equal((await request('remember',{...base,idempotency_key:'local-proof-key-stale'},409)).error.code,'STALE_HEAD');
+    assert.equal((await request('remember',{...base,expected_head:first.commitId,idempotency_key:'local-proof-key-secret',decision:'password=synthetic-secret'},400)).error.code,'SECRET_DETECTED');
+    const second=(await request('supersede',{...base,expected_head:first.commitId,idempotency_key:'local-proof-key-0002',task:'newtopic',decision:'Synthetic replacement',supersedes:[first.episodeId]})).result;
+    const recalled=(await request('recall',{domains:['alpha','beta'],query:'quartzmarker',max_tokens:3000})).result;
+    assert.equal(recalled.complete,true);
+    assert.ok(recalled.groups[0].items.some(item=>item.elementId===second.episodeId));
+    assert.ok(!recalled.groups[0].items.some(item=>item.elementId===first.episodeId));
+    assert.equal(recalled.groups[1].graphCommitId,'ROOT');assert.deepEqual(recalled.groups[1].items,[]);
+    const past=(await request('recall',{domains:['alpha'],query:'quartzmarker',at_commit:first.commitId,max_tokens:3000})).result;
+    assert.equal(past.groups[0].graphCommitId,first.commitId);assert.ok(past.groups[0].items.some(item=>item.elementId===first.episodeId));
+    assert.equal((await request('history',{domain:'alpha',entity:first.episodeId})).result.versions.length,1);
+    assert.ok((await request('diff',{domain:'alpha',from:first.commitId,to:second.commitId})).result.added.ids.includes(second.episodeId));
+    assert.equal((await request('verify',{domain:'alpha'})).result.valid,true);
+    const exported=(await request('export',{domain:'alpha'})).result;
+    assert.equal(exported.head,second.commitId);assert.equal(exported.format,'osg-cloud-snapshot-v1');
+    assert.equal((await request('import',{},403)).error.code,'IMPORT_DISABLED');
+    assert.equal((await request('status',{domain:'alpha'},403,{origin:'https://hostile.example.com'})).error.code,'ORIGIN_DENIED');
+    const denied=await runtime.dispatchFetch('https://local.example.com/mcp',{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:'{}'});
+    assert.equal(denied.status,503,'machine token is not accepted as MCP OAuth; OAuth configuration is deliberately absent');
+    await runtime.dispose();runtime=new Miniflare(options);
+    assert.equal((await request('status',{domain:'alpha'})).result.graphCommitId,second.commitId);
+    assert.equal((await request('remember',base)).result.idempotent,true);
+    assert.equal((await request('verify',{domain:'alpha'})).result.valid,true);
+    assert.deepEqual((await request('export',{domain:'alpha'})).result,exported);
+    assert.equal((await request('status',{domain:'beta'})).result.graphCommitId,'ROOT');
+  }finally{await runtime.dispose();await rm(directory,{recursive:true,force:true});}
+});

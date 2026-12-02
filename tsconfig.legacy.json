@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "declaration": true,
+    "noEmitOnError": true,
+    "outDir": "dist",
+    "rootDir": "packages",
+    "types": ["node"]
+  },
+  "include": ["packages/contracts/src/**/*.ts", "packages/core/src/**/*.ts", "packages/storage-lance/src/**/*.ts", "packages/indexing-kilo/src/**/*.ts", "packages/cli/src/**/*.ts"]
+}

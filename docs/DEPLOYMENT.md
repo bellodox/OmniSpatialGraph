@@ -1,10 +1,11 @@
 # Deployment and OAuth
 
-> **Checkout prerequisite:** The current cloud service is at the repository root, not in a nested package. Core staging currently fails in this layout; do not deploy or treat the historical commands below as a passing setup. Resolve the [current checkout blockers](VALIDATION.md#current-checkout-analysis--2026-12-02) and complete local acceptance first. No remote deployment or OAuth integration was validated in the documentation analysis.
+> **Checkout prerequisite:** Run from the repository root on Node 24, not a nested overlay directory. Staging and bounded local validation have been restored; the designated [current handoff](VALIDATION.md#current-checkout-analysis--2026-12-02) records attributed evidence, pending reviews and remote prerequisites. Local success does not authorize deployment or establish OAuth/ChatGPT acceptance. This documentation task performs none of those operations.
 
 ## Prerequisites
 
-- A reviewed cloud branch with verified upstream core provenance and successful full tests, typecheck and bundle from the actual package root. The current root-level checkout does not meet this prerequisite; the original overlay used a nested package.
+- A reviewed cloud branch with verified pinned-core provenance and successful relevant tests, typecheck and bundle from the actual package root. Consult the current handoff for bounded coverage and pending final reviews, not a claim that every retained upstream test ran.
+- Node 24 and declared dependencies installed with lifecycle scripts disabled and optional natives retained. Wrangler documents Windows 11 support; the reported Windows 10 run succeeded outside that documented support boundary.
 - Cloudflare account with Workers and SQLite Durable Objects. Use a separate disposable Worker for acceptance. Keep the final Worker and domain names stable.
 - For ChatGPT: access to a ChatGPT workspace/account with custom remote MCP capability and write operations permitted. An existing MCP-compatible OAuth 2.1 authorization server is required. Native ChatGPT memory is not controlled by this package.
 - Operator access to the identity provider and Cloudflare secret management. Never commit tokens, client secrets or `.dev.vars`.
@@ -86,7 +87,7 @@ Use `client/chatgpt-memory-instructions.md` as optional project/custom instructi
 
 Run `node client/osg-cloud.mjs export > <private-snapshot.json>` with an admin token; this exports only an internally verified graph snapshot. Store it encrypted and keep it out of git. Redirection permissions are your shell's responsibility. The operator export path is the only supported cross-backend snapshot path in this MVP.
 
-Remote snapshot import is disabled at the Worker, Durable Object and service boundaries; there is no configuration switch to re-enable it. The offline LanceDB exporter and private adapter import primitive remain for future compatibility testing only. Do not use them to bypass the restriction. If verification fails, each subsequent memory mutation rechecks integrity and fails closed; stop and investigate rather than changing domain, deleting data or attempting automatic recovery.
+Remote snapshot import is disabled at the Worker, Durable Object and service boundaries; there is no configuration switch to re-enable it. The offline LanceDB exporter and private adapter import primitive do not bypass that restriction. Explicit verify/export reload authoritative SQLite. Warm operations otherwise reuse owned verified rows; rejected CAS and publication errors invalidate the cache. If verification fails, the next verified operation retries the storage verification and fails closed if still invalid. Stop and investigate rather than changing domain, deleting data or attempting automatic recovery. For a lost write response, retry only the identical payload/key because a storage exception can follow a durable commit.
 
 Cloudflare point-in-time recovery is available on SQLite DOs, but recovery policy, retention and legal erasure are not implemented here. A replacement restore requires human authorization and operational safeguards. R2 backups, encryption-at-rest beyond provider defaults and offsite replication are future choices, not required services for this prototype.
 

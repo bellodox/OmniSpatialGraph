@@ -12,12 +12,12 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["OsgMemory", "OsgRegistry"] }],
   "vars": {
     // Replace placeholders before connecting ChatGPT. Unconfigured auth fails closed.
-    "RESOURCE_URL": "https://osg-cloud.example.invalid/mcp",
+    "RESOURCE_URL": "https://cloud.osg.bellodox.com/mcp",
     "AUTH_ISSUER": "https://issuer.example.invalid/",
     "AUTH_JWKS_URL": "https://issuer.example.invalid/.well-known/jwks.json",
     "ALLOWED_ORIGINS": "",
     "API_TOKEN_SCOPES": "",
     "AUTH_CLIENT_IDS": ""
   },
-  "observability": { "enabled": false }
+  "observability": { "enabled": true }
 }

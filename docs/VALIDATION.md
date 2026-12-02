@@ -2,29 +2,48 @@
 
 ## Current checkout analysis — 2026-12-02
 
-This section is the current cloud-branch handoff. Comparison: working tree against commit **5b5b24717f949c415bb1b6c8dbf58372731d1629** on Git branch **cloud**. The baseline already contains the experimental live-world API. The cloud service below is uncommitted; untracked source and tests are included in this analysis. Initial OSG retrieval reported graph branch **main**, which is not the Git branch or proof of cloud validation.
+This is the designated current handoff for parent final reviews. Documentation inspection verified Git branch **cloud**, HEAD **1151d9812917f974313718a9832b5726d7905305**, with uncommitted repair files and tests. The earlier analysis against **5b5b24717f949c415bb1b6c8dbf58372731d1629** correctly recorded broken staging at that time; it is historical, not the current verdict. Read-only OSG context still reports graph branch **main** and older cloud provenance/stale source, not proof of current source freshness. No OSG writes were performed by this documentation task; parent owns persistence.
 
 ### Verified changes
 
-- Root [package metadata](../package.json) now declares private OSG Cloud 0.1.5 and Node 24, replaces the local CLI scripts, exports, workspaces and dependency declarations with the cloud dependency set, and changes compilation to bundler/no-emit settings. Retained local CLI/core/storage source is not equivalent to a reproducible local-CLI installation.
+- Root [package metadata](../package.json) declares private OSG Cloud 0.1.5 and Node 24, not the original publishable CLI package. The explicit [legacy compiler boundary](../tsconfig.legacy.json) includes CLI/indexing and refuses emission on errors. Development dependencies restore LanceDB 0.40.0, Arrow 18.1.0, ignore 7.0.12, Tree-sitter runtime 0.3.1 and grammars 0.1.13; optional Transformers is 4.3.1 with scoped Sharp 0.35.5. These native dependencies are not Worker runtime imports.
+- Shared [source-root resolution](../scripts/source-layout.mjs) supports root/nested layouts for [core staging](../scripts/stage-core.mjs) and [offline export](../scripts/export-lance.mjs). Pinned ancestor, unchanged-core and staged-byte SHA-256 checks remain; no unverified-base bypass is needed. The scoped Miniflare override selects ws 8.23.0 for GHSA-37g9-w4hg-h9qr.
 - The [Worker](../src/index.ts) exposes nine MCP tools and REST operations, with one SQLite graph object per named domain and a separate registry. Creation is admin-scoped; ordinary operations require readiness. OAuth is required for MCP; the separately scoped machine token is REST-only. Remote import is disabled.
 - The [SQLite adapter](../src/storage.ts) implements immutable rows and transactional HEAD compare-and-swap. Limits are 20,000 rows and 12 MiB per graph. [Federated recall](../src/federated.ts) uses fanout four, a shared 15-second deadline, explicit per-domain errors and one global item budget; it is not an atomic global snapshot.
-- The [verified row cache](../src/verified-store.ts) is instance-local. Explicit verify/export reload storage; normal operations can reuse verified rows. Failed publication drops the cache; a stale CAS returns false without dropping it. Do not interpret cache reuse as per-write full re-verification or externally mutable storage safety.
-- The previous [storage test](../tests/storage.test.mjs) was replaced with SQLite coverage. Its former LanceDB mutation-isolation and external-process invalidation coverage is not exercised by the current default test command. Other retained upstream tests are also outside that command.
+- The [verified row cache](../src/verified-store.ts) owns deep copies and isolates returned rows/nested extents. Explicit verify/export reload storage; warm operations reuse verified rows. Rejected CAS and storage exceptions before/after durable commit invalidate it. Post-publish refresh failure invalidates it without reversing the successful durable publication. Subsequent verified access reloads SQLite. This is not per-write full re-verification or externally mutable storage safety; cloning adds work without a production performance guarantee.
+- Default storage coverage is SQLite. The explicit legacy path restores [LanceDB regressions](../tests/legacy-storage.test.mjs) and [cross-adapter parity](../tests/lance-parity.test.mjs), but does not execute the full retained upstream suite.
 
-### Fresh evidence
+### Independent fresh evidence supplied by parent
+
+The following is Test Engineer evidence supplied for reconciliation, not commands executed by this documentation agent. The engineer found no actionable defect in the bounded independent scope. Simplifier reported no edits. Final Code Reviewer returned **APPROVE WITH SUGGESTIONS** and Vulnerability Checker returned **NO BLOCKING FINDINGS**, scoped to the uncommitted repairs against HEAD 1151d9812917f974313718a9832b5726d7905305. Neither verdict is production security, licensing/distribution clearance or formal gate acceptance.
 
 | Check | Observed result |
 | --- | --- |
-| Environment | Windows, Node 24.14.1; existing dependencies retained, no clean install attempted. |
-| Core preparation | Failed, exit 1. The [staging helper](../scripts/stage-core.mjs) resolves upstream input one directory above this repository because it assumes a nested cloud package. Git reports that parent is not a repository. No baseline override used. |
-| Storage/routing/HTTP suite | 42 passed, 0 failed, 0 cancelled, 0 skipped; 1.59 seconds reported by the test runner. Real Node SQLite plus injected dispatch/verifier boundaries, not the deployed Worker or OAuth integration. |
-| Full tests, typecheck, bundle | Not run: all invoke the failed staging prerequisite. Packaged results below are not current-checkout proof. |
-| Live deployment, OAuth and ChatGPT | Not run; no acceptance claimed. |
+| Environment/install | Windows 10, Node 24.14.1. One clean install initially failed with EBUSY; the identical retry succeeded. Not an uninterrupted install. Wrangler documents Windows 11 support; Windows 10 success is outside that documented support. |
+| Default cloud tests | npm test: exit 0, 68 pass / 0 fail / 0 skip: 4 staging/dependency, 42 storage/routing/HTTP, 22 core/auth/hardening/cache. |
+| Typecheck | npm run typecheck: exit 0, including core staging. |
+| Legacy boundary | npm run test:legacy: exit 0, 18 pass including build, 16 legacy checks and 2 adapter parity checks. |
+| Worker bundle/runtime | npm run test:worker: exit 0, 1 pass including bundle and disposable local workerd. |
+| Public CLI memory | Four previously failing CLI-memory tests: 4 pass on Node 24.14.1, with expected bounded stale-conflict recovery. Missing undeclared ignore dependency after clean install is repaired. |
+| Total | 91 passes across the reported checks, not the full retained upstream suite. |
+| Audit/store restoration | Implementer reports npm audit 0 findings; not independently rerun here, nor licensing/security certification. Restoration retained the existing format-2 store's 300 files and UUID 8f97f2c6-62ab-4fe2-8cb9-4a3a21c79e7a unchanged. |
+| Remote OAuth/JWKS, ChatGPT, deployment | Not executed; no acceptance claimed. |
+
+Independent workerd coverage includes provisioning/retry, remember/idempotency/stale HEAD, credential refusal, federated recall, supersession, historical recall/history/diff/verify/export isolation, import refusal, Origin controls, machine-token exclusion from MCP and persistence across local restart. Additional independent fault injections cover cache/storage recovery and source-root boundary/precedence. Local runtime and injected failures are not production crash/power-loss or cross-platform proof.
 
 ### Remaining implementation and acceptance gaps
 
-Resolve the root-versus-nested layout without bypassing core provenance checks; review manifest/lockfile compatibility and the lost local-CLI build/test path; then run the full integration tests, typecheck and bundle on Node 24. Keep original LanceDB coverage available in an appropriate test path. Cloud auth, hosting quotas, restart/eviction behavior and cross-conversation client acceptance still need their own evidence. This documentation task does not repair source, install dependencies, deploy, approve security or accept formal gates. Preserve the existing repository memory and frozen specification.
+Root/nested staging, bounded legacy regressions, local bundle/runtime and CLI-memory restoration are no longer blocked. Final independent code/security assessments are complete with no blockers. The security assessor independently ran the dependency audit on 2026-12-02: exit 0, zero vulnerabilities, and confirmed patched ws resolution and absence of native dependency names from the built Worker. The Code Reviewer freshly passed four staging/dependency and five cache tests; these focused repeats are not added to the 91-test total.
+
+Nonblocking follow-ups remain: the nested-layout unchanged-working-core Git diff check can resolve the wrong relative path if a stray nested packages directory exists, although staged bytes still come from the pinned commit; some restored native storage tests do not explicitly close handles before cleanup; the Worker integration test assumes invocation from the repository root. These were retained as bounded Low/suggestion findings rather than starting an unrelated implementation cycle. Cache-cloning performance needs measurement before reusing historical latency figures. Full retained upstream-suite execution, real OAuth/JWKS and ChatGPT, remote deployment, production eviction/crash/power-loss behavior, cross-platform execution, hosting quotas and post-cloning performance remain unverified. No remote deployment, push or commit by agents is claimed. Preserve frozen requirements rather than changing them to fit implementation.
+
+### Inventory and documentation boundaries
+
+[FILES.sha256](../FILES.sha256) is a historical packaged-cloud inventory; its recorded README, adapter and helper hashes do not establish current checksum validity. The [overlay manifest](OVERLAY_MANIFEST_0.3.1.json) identifies the earlier Multi audit-fix inventory and baseline, not this cloud repair set. Neither inventory was regenerated or certified current. Generated staging manifests describe their own staged inputs, not the whole checkout. The entire specification, cloud scope, agent entrypoints and harness remain unchanged. Documentation-only validation is distinct from the attributed application evidence above.
+
+Documentation-agent checks: 127 local links across the eight edited documents passed target, heading-anchor and citation-line bounds checks; code fences balanced, exit 0. Final scoped Git whitespace/diff check exited 0 (Git emitted line-ending conversion warnings). The specification SHA-256 stayed **49a395e358c4ddffb24490e78cd5431cfd7b25863751eedc062c8efa3c665703**. Protected specification, cloud scope, agent entrypoints and historical inventories have no Git diff. Architecture links use the tracked lowercase path for case-sensitive checkouts. No checker artifacts, application executions, dependency installation, delegation, commits/pushes or OSG writes were introduced by this documentation task. External research URLs were retained as attributed sources, not freshly fetched or certified reachable here.
+
+Historical initial checkout evidence against 5b5b247: Node 24.14.1 on Windows, existing dependencies only, 42 storage/routing/HTTP passes in 1.59 seconds; core preparation exited 1 because the helper selected the non-repository parent. Full tests/typecheck/bundle were then blocked, with no provenance override or clean install attempted in that analysis. The repaired evidence above supersedes that blocker without rewriting what the earlier run observed.
 
 ## Historical evidence reported when the overlay was packaged
 
@@ -48,10 +67,10 @@ Global TypeScript 5.8.3 syntactic transpilation passed for all 15 authored TS fi
 
 ### A — Build and upstream compatibility
 
-1. Confirm baseline/clean branch, then extract only `cloud/`.
-2. Review the supplied `package-lock.json`, then run `npm ci --ignore-scripts --include=optional --workspaces=false` and commit the reviewed lockfile. Resolve any Agents SDK/MCP peer version discrepancy according to the current official release; do not bypass peer checks with `--force`.
-3. `npm run typecheck`, `npm test`, `npm run build`. Review bundle output, generated source manifest and dependency notices. Reject unresolved TS/bundler warnings that affect runtime.
-4. Run original root test suite as appropriate; local CLI behavior must not regress. Optional cross-adapter parity is deferred from the ChatGPT proof and can be run after the original root build. Do not use an existing permanent store for tests.
+1. Inspect actual branch/revision and preserve uncommitted changes. This checkout runs from the root; do not extract a nested overlay over it.
+2. Review the lockfile and dependency notices. The root installation command is npm ci --ignore-scripts --include=optional --workspaces=false; retain optional natives. Do not bypass peer checks or provenance checks.
+3. Use npm run typecheck, npm test and npm run build for cloud checks; npm run test:worker adds disposable local runtime acceptance. Review generated source manifest and bundle output.
+4. Use npm run build:legacy and npm run test:legacy for retained CLI/storage validation, including parity. The bounded evidence above does not cover every retained upstream test. Use disposable stores, never the permanent repository store, for mutation tests. No commit/push is authorized by this checklist.
 
 ### B — Local Worker / DO and auth
 
@@ -92,13 +111,13 @@ All prior gates must be recorded with versions, commit SHA, exact environment an
 
 ### Dynamic domain and multi-domain acceptance
 
-The new local tests use real SQLite for registry reservations, concurrent duplicate creates and recovery after a simulated lost initialization acknowledgement, with fake bindings or injected callbacks for dispatch. They exercise explicit selectors, independent graphs, capacity, scope checks, domain/commit attribution, failures, deadlines, concurrency and UTF-8 item packing. They do not execute the Cloudflare SDK or workerd. Run `npm run smoke:domains` against a fresh disposable Worker with admin/read/write REST credentials; it creates two named domains and permanent synthetic records (requires explicit opt-in). Check the same catalogue after Wrangler restart, then exercise the nine MCP tools with the appropriate OAuth grants. Test wrong/unknown names, pending creation recovery, one/many/all queries, cross-domain historical selector rejection, and forged routing headers. Test provider restrictions with real token grants, including denied create_domain for a read/write-only token. Measure free-plan CPU, duration and reads before relying on broad fanout.
+The original registry/federation unit tests use real SQLite with fake bindings or injected dispatch. They do not themselves execute workerd; the separate independently reported Worker test above does. Remote acceptance still requires disposable domains, real OAuth grants, denied creation for read/write-only tokens, and measurements of free-plan CPU, duration and SQL usage. Operator smoke commands create permanent synthetic records only with explicit write opt-in.
 
 The global budget covers returned item JSON only; metadata is separately bounded. All-domain recall includes pending reservations as errors. Recall is complete only with respect to successful domain responses, not exhaustive retrieval. Revision manifests are not atomic global snapshots. All ordinary direct and federated requests reject pending or unknown domains before binding lookup; retry identical creation to confirm readiness. No migrations or old source copies are supplied. Use a fresh Worker.
 
 ### v0.1.4 corrective regression coverage
 
-Five new local tests cover the eight-domain missing-memory reproduction, an exact UTF-8 budget boundary, pending/unknown direct and federated access with real SQLite reservations and lost-ack retry, reuse of a single SQLite rows read and validation callback, and fail-closed handling of missing/duplicate HEAD and verifier errors. Core integration tests additionally assert one `rows()` call for initial/historical recall and successor resolution, and rejection of same-length tampered graph contents on recall. Those dependency-dependent tests are included but not executed here. The other audit issues (ranking order, non-cooperative cancellation, malformed internal responses, pending reservations, CLI export envelope) remain outside this corrective scope. No platform latency or CPU improvements are claimed without benchmarks.
+Historical v0.1.4 corrective coverage addressed eight-domain recall, UTF-8 packing, pending/unknown routing, snapshot reuse and fail-closed verification. Dependency-dependent core tests also cover historical/successor snapshot reuse and same-length tampering; current execution evidence is attributed above, not a documentation-agent run. The old corrective scope did not establish general ranking quality, cancellation guarantees or production performance.
 
 ### v0.1.5 regression coverage
 

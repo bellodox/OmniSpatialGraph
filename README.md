@@ -1,6 +1,6 @@
 # OmniSpatialGraph (osg)
 
-> **Cloud branch working tree — 2026-12-02:** The root [manifest](package.json) now declares the private OSG Cloud 0.1.5 service, replacing the local CLI package scripts and dependency declarations. Start with the [cloud guide](README-cloud.md) and [current checkout validation](docs/VALIDATION.md#current-checkout-analysis--2026-12-02). The local CLI instructions below describe the retained upstream prototype, not a reproducible installation from this branch's current manifest. Existing compiled CLI output can still work with retained dependencies; this is not clean-install compatibility. Core staging currently fails because the [staging helper](scripts/stage-core.mjs) assumes a nested package. No implementation repair, deployment or gate acceptance is claimed.
+> **Cloud branch — 2026-12-02:** The root [manifest](package.json) declares private OSG Cloud 0.1.5 on Node 24, not the original publishable CLI package. Start with the [cloud guide](README-cloud.md) and designated [current handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-02). Root/nested staging and the explicit legacy CLI build/dependency boundary have been repaired. The handoff attributes independent local evidence, historical failures and pending final reviews; it does not claim remote deployment or formal acceptance. The local CLI guide below applies to retained sources through the legacy build, not the cloud build or original packaging contract.
 
 Experimental temporal-world API for simultaneous simulation, browser and agent clients: [design, API and limits](docs/experimental-live-world.md).
 
@@ -31,11 +31,11 @@ Single agent at a time. Indexing and retrieval run locally; explicitly enabling 
 
 ## Install
 
-Requires Node 22 or 24 LTS. Disable dependency lifecycle scripts and keep optional dependencies, because LanceDB ships its native library that way. Build explicitly after installation.
+This cloud-root checkout requires Node 24. Disable dependency lifecycle scripts and keep optional dependencies, because LanceDB ships its native library that way. Build the retained CLI explicitly with the legacy command; the cloud build instead produces a Worker dry-run bundle.
 
 ```sh
 npm ci --ignore-scripts --include=optional
-npm run build
+npm run build:legacy
 node dist/cli/src/public.js --help
 ```
 
@@ -158,9 +158,11 @@ Replacement restore requires explicit human authorization and stopped writers; i
 ## Development
 
 ```sh
-npm run build        # compile
-npm run typecheck
-npm test             # node --test tests/*.test.mjs
+npm run build:legacy # compile retained CLI, indexing and storage sources
+npm run test:legacy  # bounded legacy regressions and adapter parity
+npm run typecheck    # cloud typecheck with pinned core staging
+npm test             # cloud staging/dependency, storage and core/auth/cache tests
+npm run test:worker  # cloud bundle and disposable local workerd test
 ```
 
 Layout: `packages/contracts` (types), `packages/core` (graph protocol, retrieval, memory; no Node-only APIs), `packages/storage-lance` (the only LanceDB importer), `packages/indexing-kilo` (code providers), `packages/cli`. The [specification](docs/OSG_MVP_SPEC.md) is normative and frozen for this handoff; [AGENTS.md](AGENTS.md) has the rules for agents working on the repository.

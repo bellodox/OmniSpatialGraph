@@ -10,11 +10,14 @@
   "scripts": {
     "prepare:core": "node scripts/stage-core.mjs",
     "test:storage": "node --experimental-strip-types --test tests/storage.test.mjs tests/http.test.mjs tests/recall.test.mjs tests/domains.test.mjs tests/registry.test.mjs tests/federated.test.mjs tests/read-snapshot.test.mjs",
-    "test": "npm run prepare:core && npm run test:storage && tsx --test tests/core.test.ts tests/auth.test.ts tests/hardening.test.ts",
+    "test": "npm run prepare:core && node --test tests/staging.test.mjs tests/dependency-security.test.mjs && npm run test:storage && tsx --test tests/core.test.ts tests/auth.test.ts tests/hardening.test.ts tests/verified-store.test.ts",
     "typecheck": "npm run prepare:core && tsc --noEmit",
     "dev": "npm run prepare:core && wrangler dev",
     "build": "npm run prepare:core && wrangler deploy --dry-run --outdir .build",
     "deploy": "npm run prepare:core && wrangler deploy",
+    "build:legacy": "tsc -p tsconfig.legacy.json",
+    "test:legacy": "npm run build:legacy && node --test tests/cli-packaging.test.mjs tests/legacy-storage.test.mjs tests/graph.test.mjs && npm run test:parity",
+    "test:worker": "npm run build && node --test tests/local-worker.test.mjs",
     "test:parity": "node --experimental-strip-types --test tests/lance-parity.test.mjs",
     "smoke": "node scripts/smoke.mjs",
     "smoke:domains": "node scripts/smoke-domains.mjs"
@@ -30,9 +33,29 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261201.1",
+    "@lancedb/lancedb": "0.40.0",
     "@types/node": "^22.0.0",
+    "@vscode/tree-sitter-wasm": "0.3.1",
+    "apache-arrow": "18.1.0",
+    "ignore": "7.0.12",
+    "miniflare": "5.20261129.0-beta",
+    "tree-sitter-wasms": "0.1.13",
     "tsx": "^4.20.0",
     "typescript": "5.9.3",
     "wrangler": "^4.0.0"
+  },
+  "optionalDependencies": {
+    "@huggingface/transformers": "4.3.1"
+  },
+  "overrides": {
+    "miniflare@5.20261129.0-beta": {
+      "ws": "8.23.0"
+    },
+    "@lancedb/lancedb@0.40.0": {
+      "@huggingface/transformers": "4.3.1"
+    },
+    "@huggingface/transformers@4.3.1": {
+      "sharp": "0.35.5"
+    }
   }
 }

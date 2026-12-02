@@ -7,8 +7,9 @@ Notable changes, not a test transcript. The current cloud-branch root manifest d
 ### Cloud branch working tree — 2026-12-02
 
 - Added experimental authenticated MCP/REST technical memory, isolated named SQLite graphs, a domain registry, federated recall, idempotent hypothesis writes, supersession, credential refusal and verified export. Remote import remains disabled; no deployment or security approval is claimed.
-- Replaced root package metadata and compilation settings with the cloud service package; retained upstream CLI sources are not a clean-install compatibility guarantee. The previous LanceDB storage test was replaced by SQLite tests, and the current default command does not run the retained upstream suite.
-- Corrected documentation that described an isolated overlay and per-write full verification. The root-level layout currently breaks upstream core staging. See the [current handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-02) for fresh evidence, historical attribution and remaining acceptance conditions.
+- Root metadata remains the private cloud service package, not the original publishable CLI package. Restored a separate declared legacy dependency/build/test boundary for retained CLI/indexing/LanceDB sources, with emission disabled on compiler errors; default cloud tests do not run the entire retained upstream suite.
+- Repaired shared root/nested staging and offline-export source resolution while preserving pinned-core provenance checks. Verified-cache ownership/read isolation now uses deep copies; rejected CAS, storage errors and post-publication refresh failures invalidate cached rows without undoing a durable success.
+- Scoped Miniflare ws override to patched 8.23.0 for GHSA-37g9-w4hg-h9qr. Audit results are evidence, not security/licensing certification. The [current handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-02) owns independent test counts, install retry qualification, pending final reviews and remaining acceptance conditions. Historical failed-staging analysis and packaged benchmark claims remain distinguished from current evidence.
 
 ### Fixed
 

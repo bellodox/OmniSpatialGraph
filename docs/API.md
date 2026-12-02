@@ -72,7 +72,7 @@ Selected-domain and all-domain recall:
 
 Groups preserve domain-local ranking; round-robin packing avoids comparing domain-relative relevance scores. The sum of serialized returned item bytes (plus flat-array separators) is bounded by `max_tokens*4`; metadata is excluded and total response is separately bounded to 128 KiB. Each selected ready domain receives the full requested item budget (256–3,000 estimated tokens); the final aggregator applies one shared budget. Both local and global packing count UTF-8 bytes of the item array. Items omitted by upstream ranking are not all counted. `omittedCandidates` includes known omissions only. A 15-second shared fanout deadline and at most four concurrent requests limit the query; registry discovery has a separate five-second deadline. Abort is best-effort at the runtime boundary. `at_commit` requires exactly one explicit domain. `at_time_micros` is passed to every selected graph. The group commit IDs identify independent revisions, not a globally atomic snapshot. No cross-domain edges, joins, writes or automatic conflict resolution.
 
-Current recall follows matching superseded episodes to their latest reachable successor in the selected snapshot, with up to eight additional local entity lookups. All lookups reuse one hash-verified snapshot per domain per request; the core may still reconstruct in-memory state for each lookup. Verification failure returns `VERIFY_FAILED` for the domain, rather than unverified memory. Individual items retain `elementId`, kind, provenance, reason, citation and `data.untrusted`. Historical recall resolves knowledge as of the selected commit; use `history` for exact older IDs.
+Current recall follows matching superseded episodes to their latest reachable successor in the selected snapshot, with up to eight additional local entity lookups. Lookups reuse rows from the instance-local verified cache, with isolated returned copies; warm requests do not necessarily rehash storage. The core may still reconstruct in-memory state for each lookup. Explicit verify/export reload SQLite. Rejected CAS or publication exceptions invalidate the cache; a durable success followed by refresh failure remains successful and forces the next verified access to reload. Verification failure returns `VERIFY_FAILED`, rather than unverified memory. Individual items retain `elementId`, kind, provenance, reason, citation and `data.untrusted`. Historical recall resolves knowledge as of the selected commit; use `history` for exact older IDs. Current execution evidence and review status are in the [handoff](VALIDATION.md#current-checkout-analysis--2026-12-02).
 
 ## Supersede
 
@@ -90,15 +90,16 @@ The above is a shape illustration; actual `rows` contains complete canonical OSG
 
 ### Export from local LanceDB (operator only)
 
-> **Historical nested-overlay path:** The command below assumes the original nested layout and original local-CLI dependencies/build. The current root-level package does not satisfy those assumptions; its exporter also resolves local dependencies relative to the parent directory. Do not run it as a working transfer procedure for this checkout. See [current blockers](VALIDATION.md#current-checkout-analysis--2026-12-02). Remote import remains disabled regardless.
+The [exporter](../scripts/export-lance.mjs) now shares root/nested source resolution with staging. In this root checkout, install the declared development/optional dependencies and compile retained sources with the legacy build first. This offline operator procedure is not remote-import permission; remote import remains disabled. See the [current evidence and limits](VALIDATION.md#current-checkout-analysis--2026-12-02).
 
-From the actual repository root, with the original root dependencies installed and built, stop local writers and choose an explicit compatible workspace. This tool never initializes or modifies that workspace and does not transfer anything over the network:
+From the actual repository root, with the declared legacy dependencies available and retained sources built, stop local writers and choose an explicit compatible workspace. This tool never initializes or modifies that workspace and does not transfer anything over the network:
 
 ```sh
-node cloud/scripts/export-lance.mjs --workspace /path/to/authorized/workspace --out /private/new.snapshot.json
+npm run build:legacy
+node scripts/export-lance.mjs --workspace /path/to/authorized/workspace --out /private/new.snapshot.json
 ```
 
-Use an explicit new file path, not a repository or public directory. Inspect all content. Do not submit a snapshot to the remote service in v0.1.5. `npm run test:parity` exercises local LanceDB -> SQLite -> fresh LanceDB using scratch stores only; it is deferred as an acceptance requirement for the initial ChatGPT proof.
+Use an explicit new file path, not a repository or public directory. Inspect all content. Do not submit a snapshot to the remote service in v0.1.5. The parity command exercises local LanceDB -> SQLite -> fresh LanceDB using scratch stores only and is included in the legacy test command; its bounded execution is attributed in the handoff.
 
 ## Errors and bounds
 
