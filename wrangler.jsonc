@@ -13,8 +13,8 @@
   "vars": {
     // Replace placeholders before connecting ChatGPT. Unconfigured auth fails closed.
     "RESOURCE_URL": "https://cloud.osg.bellodox.com/mcp",
-    "AUTH_ISSUER": "https://issuer.example.invalid/",
-    "AUTH_JWKS_URL": "https://issuer.example.invalid/.well-known/jwks.json",
+    "AUTH_ISSUER": "https://bellodox.eu.auth0.com/",
+    "AUTH_JWKS_URL": "https://bellodox.eu.auth0.com/.well-known/jwks.json",
     "ALLOWED_ORIGINS": "",
     "API_TOKEN_SCOPES": "",
     "AUTH_CLIENT_IDS": ""

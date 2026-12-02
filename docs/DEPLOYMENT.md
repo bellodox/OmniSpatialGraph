@@ -10,6 +10,16 @@
 - For ChatGPT: access to a ChatGPT workspace/account with custom remote MCP capability and write operations permitted. An existing MCP-compatible OAuth 2.1 authorization server is required. Native ChatGPT memory is not controlled by this package.
 - Operator access to the identity provider and Cloudflare secret management. Never commit tokens, client secrets or `.dev.vars`.
 
+### Cloudflare Builds staging
+
+Use the repository root for the existing build command, not the historical nested overlay directory. After review, publish the bounded staging repair before rerunning the build; the local working-tree patch is not present in a remote checkout until published. No full-history fetch, new build setting or provenance override is necessary for this repair. The [current CI handoff](VALIDATION.md#bounded-cloudflare-ci-staging-repair--2026-12-02) owns exact evidence, review status and remaining limits.
+
+The [staging helper](../scripts/stage-core.mjs) verifies seven source files against the [offline lock](../scripts/core-source-lock.json) derived from the pinned Git blobs. Only exact LF or exact whole-file CRLF variants pass; output is canonical LF. Full-history Git requires ancestry and unchanged tracked core. A shallow checkout missing ancestry, or genuinely unavailable Git, may establish pinned-content equality only, not ancestry or checkout authenticity. Other repository errors, including dubious ownership, fail closed. Do not use the former [OSG_ALLOW_UNVERIFIED_BASE](../scripts/stage-core.mjs:61) escape hatch: it is not accepted. The helper does not fetch missing history or objects.
+
+The supplied Cloudflare log reached staging after successful installation on Linux Node 24.22.1. A local depth-one checkout reproduced the old failure and built successfully with the repair overlaid and dependencies reused on Windows Node 24.14.1. The remote clone depth/revision and repaired Linux build remain unverified; this is not a request to reinstall dependencies or change authentication configuration. Preserve the user's unrelated [Wrangler authentication URL edit](../wrangler.jsonc); it is not evidence that the issuer/JWKS or OAuth integration works.
+
+Cloudflare's [build configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) distinguishes build and deploy commands and defines the build root. Its [build image documentation](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/) explains runtime version selection. Git's [clone documentation](https://git-scm.com/docs/git-clone) explains truncated shallow history, not Cloudflare's actual clone policy for this run. Inspect the next remote log for the published revision, staging verification and command result before claiming remote acceptance. Deployment and OAuth still require their separate checks below.
+
 ## 1. Configure the Worker
 
 In `wrangler.jsonc`, set `RESOURCE_URL` to the exact public endpoint, e.g. `https://osg-cloud.<your-workers-subdomain>.workers.dev/mcp`. You may instead configure a custom domain and use that single canonical origin. Domains are registered at runtime, not in Wrangler. The registry starts empty. Deploy a fresh experimental Worker with both SQLite DO classes (`OsgMemory`, `OsgRegistry`); no earlier state or migration path is supported. Remote import is disabled.

@@ -1,0 +1,33 @@
+{
+  "expectedBase": "d4ba8db2150afdb4b11382c9862e0a59305b374d",
+  "files": {
+    "packages/contracts/src/index.ts": {
+      "sha256": "94830b722e99531b12fd64583696af4bd717fc546689ad9dcdeed6626b9f7a7d",
+      "crlfSha256": "772028f150d57d7088886eefdb0e9911af730e354ef9d300576672c122563be5"
+    },
+    "packages/core/src/hash.ts": {
+      "sha256": "04ee87ef6951652341c04d4367a1dec866b26c733cfbc81768e61b47c14bef21",
+      "crlfSha256": "e18f8e29eda2c9b947d21aca18fcd9dc8b7cca142eb42f80c968f0a10d4e76f7"
+    },
+    "packages/core/src/graph.ts": {
+      "sha256": "755751d28c779865f9aabf0efd40cccde96c9d11df5516586785d3069347b665",
+      "crlfSha256": "e1f66daaadd30de2c42f0c443441515cf2e5fe984bc420ab990f42e76207c217"
+    },
+    "packages/core/src/state.ts": {
+      "sha256": "5a963dd2d8d2facebe62415c4b76f7a53082e3bc019946aa02d1316c4f02a156",
+      "crlfSha256": "2a167b620c51adfb8822afac256b8b036daaffb69cd271730d8f5505994e0676"
+    },
+    "packages/core/src/memory.ts": {
+      "sha256": "86adeb01436b0c5260c72d3286d830d3c4730c47e06688bab582237da0af41d6",
+      "crlfSha256": "9f01ad57eb29df4abf1b5607f033e36680fed2717a7e95ef608ed298c7e8eeba"
+    },
+    "packages/core/src/embedding.ts": {
+      "sha256": "2b9ad18fc1361ef669addb6962e7f2e8e562924025e29c4560c49929e278f541",
+      "crlfSha256": "46657fe111b9a1595d3c6107fd8050be5b645829ad0909f4dccabfb435507e3f"
+    },
+    "packages/core/src/retrieval.ts": {
+      "sha256": "05fe2dbb4a97b5e07415a8d0dd5ce26892629f69c84c9b45f0b29ce9f705f775",
+      "crlfSha256": "b77e797e52bbcbab7bc76d0625af4bc2a488b80182b6d362b9294af5b2d08232"
+    }
+  }
+}

@@ -6,6 +6,7 @@ Notable changes, not a test transcript. The current cloud-branch root manifest d
 
 ### Cloud branch working tree — 2026-12-02
 
+- Bounded CI staging repair verifies seven pinned Git-blob hashes offline, canonicalizes exact whole-file CRLF inputs and distinguishes content equality from Git ancestry without fetches or overrides. Git-boundary failures reject; staged-tree replacement includes rollback. See the [CI handoff](docs/VALIDATION.md#bounded-cloudflare-ci-staging-repair--2026-12-02) for local evidence, pending final reviews and unverified remote execution.
 - Added experimental authenticated MCP/REST technical memory, isolated named SQLite graphs, a domain registry, federated recall, idempotent hypothesis writes, supersession, credential refusal and verified export. Remote import remains disabled; no deployment or security approval is claimed.
 - Root metadata remains the private cloud service package, not the original publishable CLI package. Restored a separate declared legacy dependency/build/test boundary for retained CLI/indexing/LanceDB sources, with emission disabled on compiler errors; default cloud tests do not run the entire retained upstream suite.
 - Repaired shared root/nested staging and offline-export source resolution while preserving pinned-core provenance checks. Verified-cache ownership/read isolation now uses deep copies; rejected CAS, storage errors and post-publication refresh failures invalidate cached rows without undoing a durable success.

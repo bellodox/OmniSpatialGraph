@@ -10,9 +10,9 @@ See [frozen scope](docs/SCOPE-v0.1.5.md) and [validation](docs/VALIDATION.md) fo
 
 ## 1. Current checkout layout
 
-The verified Git branch is **cloud**, HEAD **1151d9812917f974313718a9832b5726d7905305**, with uncommitted repairs. Cloud source, client, configuration and package metadata are at the repository root, not in a separate deployment directory. This is not an additive nested overlay. Retained upstream source remains under the packages directory.
+The verified Git branch is **cloud**, HEAD **52a8b30c0ad30f54a093c2a0e4dccfadbb7da372**. The earlier repair set is committed; the bounded CI staging repair remains uncommitted. Its [current evidence and review boundary](docs/VALIDATION.md#bounded-cloudflare-ci-staging-repair--2026-12-02) supersede earlier staging guidance. Cloud source, client, configuration and package metadata are at the repository root, not in a separate deployment directory. This is not an additive nested overlay. Retained upstream source remains under the packages directory.
 
-The shared [source-layout resolver](scripts/source-layout.mjs) supports root and nested layouts, preferring the package root. The [staging helper](scripts/stage-core.mjs) retains pinned-ancestor, unchanged-core and source-hash checks. Use Node 24 and the following root commands; use the separate legacy build/test boundary for retained CLI sources. Root metadata does not restore the original publishable CLI package.
+The shared [source-layout resolver](scripts/source-layout.mjs) supports root and nested layouts, preferring the package root. The repaired [staging helper](scripts/stage-core.mjs) checks seven retained source files against an [offline pinned-content lock](scripts/core-source-lock.json), accepting only exact pinned LF or whole-file CRLF forms and staging canonical LF bytes. Full-history Git still requires ancestry and unchanged tracked core; shallow/no-Git content equality is explicitly not ancestry. No fetch or unverified-base override is needed or accepted. Publish the repair before rerunning the existing Cloudflare build command from the repository root; remote success remains unverified. See [CI staging guidance](docs/DEPLOYMENT.md#cloudflare-builds-staging). Use Node 24 and the following root commands; use the separate legacy build/test boundary for retained CLI sources. Root metadata does not restore the original publishable CLI package.
 
 ```sh
 npm ci --ignore-scripts --include=optional --workspaces=false
@@ -48,7 +48,7 @@ npm test
 npm run build
 ```
 
-Use Node.js 24 LTS for installation and acceptance (everything was run here on Node 22.23.5 against the real pinned core). A `package-lock.json` resolved on 2026-12-02 is supplied; `npm ci` uses it. Review it and the dependency notices before committing. `npm install` will also resolve newer `^` ranges, so use `npm ci` unless you intend to update. The main repo's native dependencies are not needed for this isolated package. The cloud package stages seven upstream TS files into an ignored `.generated/` directory, with SHA-256 source manifest and a baseline check. It requires the real base checkout. It deliberately does not bundle LanceDB, Arrow, Tree-sitter or the local embedding model. Do not use `OSG_ALLOW_UNVERIFIED_BASE=1` unless a human has reviewed a different baseline and its test results.
+Historical overlay validation used Node 22.23.5; current acceptance requires Node 24 and the root installation commands above. The overlay staged seven upstream files into an ignored generated directory and did not bundle LanceDB, Arrow, Tree-sitter or the local embedding model. Its real-base-checkout requirement and unverified-base escape-hatch guidance are superseded by the current [offline pinned-content verification](scripts/stage-core.mjs). The former [OSG_ALLOW_UNVERIFIED_BASE](scripts/stage-core.mjs:61) setting cannot bypass verification; do not set it or fetch full history as a workaround for the repaired CI path.
 
 When the gates pass, inspect the staged files, including the new cloud lockfile, before committing:
 

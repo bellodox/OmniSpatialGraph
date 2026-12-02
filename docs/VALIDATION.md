@@ -2,9 +2,40 @@
 
 ## Current checkout analysis — 2026-12-02
 
-This is the designated current handoff for parent final reviews. Documentation inspection verified Git branch **cloud**, HEAD **1151d9812917f974313718a9832b5726d7905305**, with uncommitted repair files and tests. The earlier analysis against **5b5b24717f949c415bb1b6c8dbf58372731d1629** correctly recorded broken staging at that time; it is historical, not the current verdict. Read-only OSG context still reports graph branch **main** and older cloud provenance/stale source, not proof of current source freshness. No OSG writes were performed by this documentation task; parent owns persistence.
+This is the designated current handoff for parent final reviews. The current bounded CI repair is recorded below. The earlier repair handoff against **1151d9812917f974313718a9832b5726d7905305** is historical: those repairs are now committed in **52a8b30c0ad30f54a093c2a0e4dccfadbb7da372**. The earlier analysis against **5b5b24717f949c415bb1b6c8dbf58372731d1629** correctly recorded broken staging at that time, not the current verdict. Read-only OSG context reports graph branch **main** and an episode anchored to the earlier cloud revision; it does not establish current source freshness. No OSG writes were performed by this documentation task; parent owns final persistence.
 
-### Verified changes
+### Bounded Cloudflare CI staging repair — 2026-12-02
+
+**Checkout and scope.** Documentation inspection verified branch **cloud**, HEAD **52a8b30c0ad30f54a093c2a0e4dccfadbb7da372**. The current uncommitted implementation is limited to the [staging helper](../scripts/stage-core.mjs), new [offline source lock](../scripts/core-source-lock.json) and [staging regressions](../tests/staging.test.mjs). The user's unrelated [Wrangler configuration](../wrangler.jsonc) edit is preserved; changing an authentication URL does not prove that the configured issuer, JWKS or OAuth flow works. Frozen specification, retained core, cloud scope and dependencies are unchanged by this bounded repair.
+
+**Failure and diagnosis (parent-supplied evidence).** The Cloudflare user log shows Linux Node 24.22.1, dependency installation exit 0, then the original generic staging-provenance exception. Full-history local Git works. An exact depth-one clone of 52a8b30 lacks baseline d4ba8db2150afdb4b11382c9862e0a59305b374d and reproduces the original exception. This establishes a local shallow-history failure mode, not the remote build's actual clone depth or revision; those remain unknown. There is no live Cloudflare confirmation.
+
+**Verification contract.** The offline lock hashes seven actual Git blobs from the pinned baseline, plus each exact whole-file CRLF variant. Inputs must match one of those byte forms; staged output uses canonical pinned LF bytes. This is pinned-content equality, not checkout/lock authenticity or proof of ancestry. Available full history still requires pinned-baseline ancestry and unchanged tracked core. Shallow history or genuinely unavailable Git can use exact-content verification, with ancestry explicitly unverified in the generated receipt. Missing baseline in a non-shallow checkout and available full-history non-descendants fail closed. No fetch, lazy object fetch or unverified-base override is accepted. The Git-root boundary rejects shadow nested packages. Staging prepares the next tree before replacement and attempts rollback on replacement failure; concurrency and crash-atomicity guarantees remain unverified.
+
+**Git-error safeguard.** The initial reviewer identified that treating any Git exit 128 as absent Git could hide repository errors. The repaired fallback accepts only executable-not-found or exit 128 with the exact standard not-a-repository diagnostic; dubious ownership rejects and preserves prior staged output. The inspected helper forces the Git diagnostic locale through its C locale override. The parent account also mentions a language-variable override, but that additional assignment is absent from the source inspected here; no stronger claim is made.
+
+| Parent-supplied implementation evidence | Result and boundary |
+| --- | --- |
+| Final fresh serial staging regressions | 22 pass / 0 fail / 0 skip. |
+| Final typecheck and Worker build | Both exit 0. |
+| Full build in a depth-one checkout of 52a8b30 | Exit 0 with the repair overlaid and existing dependencies reused; Windows Node 24.14.1, not remote Linux Node 24.22.1. |
+| Earlier patch checks | 19 staging plus 2 safeguards, 22 integration, 2 parity and 1 Worker passes: 46 across earlier runs, not a final suite count and not additive to the final 22. |
+| Review boundary | Final Code Reviewer: **APPROVE WITH SUGGESTIONS**; final Vulnerability Checker: **NO BLOCKING FINDINGS**, both for the three CI implementation files and four documentation files against 52a8b30, excluding the user's Wrangler edit. Each independently passed all 22 serial staging tests. Earlier verdicts are historical, not approval of later changes. |
+| Installation and deployment | No dependency changes or installation rerun for this repair; no deployment or push. Documentation agent did not rerun application checks. |
+
+**Residual review limits.** Shallow/archive verification trusts the lock shipped in the same checkout; it does not authenticate a malicious replacement of both lock and tooling. Inherited Git environment variables can mislabel ancestry/source revision, although exact content hashes still prevent different staged bytes. Abrupt crashes may leave untracked staging folders; concurrent staging and crash atomicity remain unverified. These are bounded Low/informational findings, not blocking defects or deployment/security certification.
+
+**Operator next step.** After review, the user must publish the repair and rerun the existing build command from the repository root. No full-history fetch or configuration/provenance override is necessary for the repaired path. Do not retry an unpublished repair and infer remote acceptance. Keep install/build failures separate from deploy and OAuth acceptance; follow [deployment guidance](DEPLOYMENT.md#cloudflare-builds-staging).
+
+**Official-source research.** Cloudflare documents separate build/deploy commands and the root directory where builds run in [Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/), and version selection in the [build image](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/). Git documents that clone depth truncates history in [clone documentation](https://git-scm.com/docs/git-clone). These sources were consulted for this documentation task; they do not establish this remote build's clone depth, selected revision or successful execution.
+
+**Documentation checks (freshly executed).** All 63 local links in the four edited documents passed target, heading-anchor, citation-line and tracked-path case checks; code fences balanced, exit 0. The scoped Git whitespace check exited 0 with line-ending conversion warnings. Specification SHA-256 remained **49a395e358c4ddffb24490e78cd5431cfd7b25863751eedc062c8efa3c665703**. Snapshot hashes for cloud scope, dependency manifests, the three implementation repair files and the user's Wrangler edit were unchanged; core/contracts and frozen documents have no Git diff. Read-only OSG context/history succeeded with the explicit repository workspace, but its earlier handoff is not final-patch evidence. No checker artifacts were created, no application tests or installs were rerun, and no OSG writes, delegation, commit, push or deployment occurred. Final reviews were subsequently completed as recorded above; parent owns final memory persistence.
+
+### Earlier repair handoff — now committed in 52a8b30
+
+The following changes, reviews and documentation checks describe the earlier repair set against 1151d98, now committed in 52a8b30. They do not approve or supply final suite counts for the subsequent CI patch above. In particular, the earlier nested Git-boundary suggestion is addressed by the current bounded repair, not an outstanding request to change unrelated code.
+
+#### Verified changes
 
 - Root [package metadata](../package.json) declares private OSG Cloud 0.1.5 and Node 24, not the original publishable CLI package. The explicit [legacy compiler boundary](../tsconfig.legacy.json) includes CLI/indexing and refuses emission on errors. Development dependencies restore LanceDB 0.40.0, Arrow 18.1.0, ignore 7.0.12, Tree-sitter runtime 0.3.1 and grammars 0.1.13; optional Transformers is 4.3.1 with scoped Sharp 0.35.5. These native dependencies are not Worker runtime imports.
 - Shared [source-root resolution](../scripts/source-layout.mjs) supports root/nested layouts for [core staging](../scripts/stage-core.mjs) and [offline export](../scripts/export-lance.mjs). Pinned ancestor, unchanged-core and staged-byte SHA-256 checks remain; no unverified-base bypass is needed. The scoped Miniflare override selects ws 8.23.0 for GHSA-37g9-w4hg-h9qr.
@@ -13,7 +44,7 @@ This is the designated current handoff for parent final reviews. Documentation i
 - The [verified row cache](../src/verified-store.ts) owns deep copies and isolates returned rows/nested extents. Explicit verify/export reload storage; warm operations reuse verified rows. Rejected CAS and storage exceptions before/after durable commit invalidate it. Post-publish refresh failure invalidates it without reversing the successful durable publication. Subsequent verified access reloads SQLite. This is not per-write full re-verification or externally mutable storage safety; cloning adds work without a production performance guarantee.
 - Default storage coverage is SQLite. The explicit legacy path restores [LanceDB regressions](../tests/legacy-storage.test.mjs) and [cross-adapter parity](../tests/lance-parity.test.mjs), but does not execute the full retained upstream suite.
 
-### Independent fresh evidence supplied by parent
+#### Independent fresh evidence supplied by parent
 
 The following is Test Engineer evidence supplied for reconciliation, not commands executed by this documentation agent. The engineer found no actionable defect in the bounded independent scope. Simplifier reported no edits. Final Code Reviewer returned **APPROVE WITH SUGGESTIONS** and Vulnerability Checker returned **NO BLOCKING FINDINGS**, scoped to the uncommitted repairs against HEAD 1151d9812917f974313718a9832b5726d7905305. Neither verdict is production security, licensing/distribution clearance or formal gate acceptance.
 
@@ -31,13 +62,13 @@ The following is Test Engineer evidence supplied for reconciliation, not command
 
 Independent workerd coverage includes provisioning/retry, remember/idempotency/stale HEAD, credential refusal, federated recall, supersession, historical recall/history/diff/verify/export isolation, import refusal, Origin controls, machine-token exclusion from MCP and persistence across local restart. Additional independent fault injections cover cache/storage recovery and source-root boundary/precedence. Local runtime and injected failures are not production crash/power-loss or cross-platform proof.
 
-### Remaining implementation and acceptance gaps
+#### Remaining implementation and acceptance gaps at the earlier handoff
 
 Root/nested staging, bounded legacy regressions, local bundle/runtime and CLI-memory restoration are no longer blocked. Final independent code/security assessments are complete with no blockers. The security assessor independently ran the dependency audit on 2026-12-02: exit 0, zero vulnerabilities, and confirmed patched ws resolution and absence of native dependency names from the built Worker. The Code Reviewer freshly passed four staging/dependency and five cache tests; these focused repeats are not added to the 91-test total.
 
 Nonblocking follow-ups remain: the nested-layout unchanged-working-core Git diff check can resolve the wrong relative path if a stray nested packages directory exists, although staged bytes still come from the pinned commit; some restored native storage tests do not explicitly close handles before cleanup; the Worker integration test assumes invocation from the repository root. These were retained as bounded Low/suggestion findings rather than starting an unrelated implementation cycle. Cache-cloning performance needs measurement before reusing historical latency figures. Full retained upstream-suite execution, real OAuth/JWKS and ChatGPT, remote deployment, production eviction/crash/power-loss behavior, cross-platform execution, hosting quotas and post-cloning performance remain unverified. No remote deployment, push or commit by agents is claimed. Preserve frozen requirements rather than changing them to fit implementation.
 
-### Inventory and documentation boundaries
+#### Inventory and documentation boundaries
 
 [FILES.sha256](../FILES.sha256) is a historical packaged-cloud inventory; its recorded README, adapter and helper hashes do not establish current checksum validity. The [overlay manifest](OVERLAY_MANIFEST_0.3.1.json) identifies the earlier Multi audit-fix inventory and baseline, not this cloud repair set. Neither inventory was regenerated or certified current. Generated staging manifests describe their own staged inputs, not the whole checkout. The entire specification, cloud scope, agent entrypoints and harness remain unchanged. Documentation-only validation is distinct from the attributed application evidence above.
 
