@@ -2,6 +2,8 @@
 
 ## Checkout and validation
 
+> **Cloud branch override:** Root package scripts and dependency declarations now target private OSG Cloud 0.1.5. The local-CLI installation, build, prepack and optional dependency descriptions below are retained prototype guidance, not current-manifest guarantees. Use the existing public launcher only while its compiled output and dependencies remain available; do not reinstall or rebuild it reflexively. Cloud core staging currently fails in the root-level layout. Consult the [current cloud handoff](VALIDATION.md#current-checkout-analysis--2026-12-02) before setup or deployment. Local repository OSG memory remains separate from the remote domain service.
+
 Use [installation/development commands](../README.md#install) with Node 22/24 LTS, lifecycle scripts disabled and optional natives retained. Build explicitly before tests. Invoke the [public worker launcher](../packages/cli/src/public.ts:57), not the internal backend, for CLI diagnostic isolation.
 
 The [manifest](../package.json:26) provides build, typecheck, test and prepack; no lint/docs-check, prototype-pack alias or automated gate runner is configured. Packaging rebuilds output; the [consumer helper](../tools/consumer-proof.mjs) replaces its designated archive/consumer and installs/tests dependencies. These require task authorization and are not read-only documentation checks. Historical package proof is not later source parity.

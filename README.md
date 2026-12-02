@@ -1,5 +1,7 @@
 # OmniSpatialGraph (osg)
 
+> **Cloud branch working tree — 2026-12-02:** The root [manifest](package.json) now declares the private OSG Cloud 0.1.5 service, replacing the local CLI package scripts and dependency declarations. Start with the [cloud guide](README-cloud.md) and [current checkout validation](docs/VALIDATION.md#current-checkout-analysis--2026-12-02). The local CLI instructions below describe the retained upstream prototype, not a reproducible installation from this branch's current manifest. Existing compiled CLI output can still work with retained dependencies; this is not clean-install compatibility. Core staging currently fails because the [staging helper](scripts/stage-core.mjs) assumes a nested package. No implementation repair, deployment or gate acceptance is claimed.
+
 Experimental temporal-world API for simultaneous simulation, browser and agent clients: [design, API and limits](docs/experimental-live-world.md).
 
 > **Beta · source-only · known limits**

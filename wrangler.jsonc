@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "osg-cloud",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [{ "name": "OSG_MEMORY", "class_name": "OsgMemory" }, { "name": "OSG_REGISTRY", "class_name": "OsgRegistry" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["OsgMemory", "OsgRegistry"] }],
+  "vars": {
+    // Replace placeholders before connecting ChatGPT. Unconfigured auth fails closed.
+    "RESOURCE_URL": "https://osg-cloud.example.invalid/mcp",
+    "AUTH_ISSUER": "https://issuer.example.invalid/",
+    "AUTH_JWKS_URL": "https://issuer.example.invalid/.well-known/jwks.json",
+    "ALLOWED_ORIGINS": "",
+    "API_TOKEN_SCOPES": "",
+    "AUTH_CLIENT_IDS": ""
+  },
+  "observability": { "enabled": false }
+}

@@ -1,0 +1,6 @@
+# Do not commit .dev.vars. Copy to .dev.vars for local Wrangler testing.
+# OAuth: exact subject returned in the verified access token.
+OWNER_SUB=replace-with-your-identity-provider-subject
+# Optional machine token for REST only, minimum 32 chars; use a random 256-bit value.
+# OSG_API_TOKEN=replace-with-random-secret-at-least-32-characters
+# Set API_TOKEN_SCOPES in wrangler.jsonc, e.g. osg:read osg:write osg:admin.

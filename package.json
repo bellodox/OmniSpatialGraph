@@ -1,48 +1,38 @@
 {
-  "name": "osg-multi",
-  "version": "0.1.0-prototype.0",
+  "name": "osg-cloud",
+  "version": "0.1.5",
   "private": true,
-  "license": "Apache-2.0",
   "type": "module",
-  "engines": { "node": "^22.0.0 || ^24.0.0" },
-  "workspaces": ["packages/*"],
-  "bin": { "osg-multi": "dist/cli/src/public.js" },
-  "main": "./dist/core/src/index.js",
-  "types": "./dist/core/src/index.d.ts",
-  "exports": {
-    ".": { "types": "./dist/core/src/index.d.ts", "default": "./dist/core/src/index.js" },
-    "./core": { "types": "./dist/core/src/index.d.ts", "default": "./dist/core/src/index.js" },
-    "./world": { "types": "./dist/core/src/world.d.ts", "default": "./dist/core/src/world.js" },
-    "./contracts": { "types": "./dist/contracts/src/index.d.ts", "default": "./dist/contracts/src/index.js" },
-    "./storage-lance": { "types": "./dist/storage-lance/src/index.d.ts", "default": "./dist/storage-lance/src/index.js" },
-    "./indexing-kilo": { "types": "./dist/indexing-kilo/src/index.d.ts", "default": "./dist/indexing-kilo/src/index.js" }
+  "license": "Apache-2.0",
+  "engines": {
+    "node": "^24.0.0"
   },
-  "files": ["NOTICE", "dist/cli/src", "dist/contracts/src", "dist/core/src", "dist/indexing-kilo/src", "dist/storage-lance/src", "tools/showcase.mjs", "fixtures/showcase/package.json", "fixtures/showcase/src/greet.js", "fixtures/showcase/checks.mjs"],
-  "osgPrototype": {
-    "distribution": "Apache-2.0 licensed source. The package stays private (not published to npm) until a release is authorised; bundled native binaries carry their own notice obligations.",
-    "compatibility": "Private-checkout scoped overrides select optional Transformers 4.3.1 with range-compatible Sharp 0.35.5, with bounded real-model inference/offline reload evidence on Windows Node 22.0.0 and Node 24; not generalized retrieval quality. LanceDB's separate Transformers embedding wrapper remains unsupported and unverified; osg storage uses graph operations, not that wrapper. Root overrides do not propagate to consumers; current distribution/install parity and other-platform guarantees remain unverified. See docs/public-prototype.md and docs/limitations.md.",
-    "nativeClosure": "All seven LanceDB optional platform declarations retained. LanceDB is not bundled because npm 11 validates bundled dependencies against their original ranges rather than overrides. Optional native packages must remain included during installation. Other platform installs and native/LGPL notices and redistribution obligations remain unverified."
-  },
-  "bundleDependencies": ["apache-arrow", "@noble/hashes", "@vscode/tree-sitter-wasm", "tree-sitter-wasms", "ignore", "sharp"],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "prepack": "node tools/pack.mjs",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test tests/*.test.mjs"
+    "prepare:core": "node scripts/stage-core.mjs",
+    "test:storage": "node --experimental-strip-types --test tests/storage.test.mjs tests/http.test.mjs tests/recall.test.mjs tests/domains.test.mjs tests/registry.test.mjs tests/federated.test.mjs tests/read-snapshot.test.mjs",
+    "test": "npm run prepare:core && npm run test:storage && tsx --test tests/core.test.ts tests/auth.test.ts tests/hardening.test.ts",
+    "typecheck": "npm run prepare:core && tsc --noEmit",
+    "dev": "npm run prepare:core && wrangler dev",
+    "build": "npm run prepare:core && wrangler deploy --dry-run --outdir .build",
+    "deploy": "npm run prepare:core && wrangler deploy",
+    "test:parity": "node --experimental-strip-types --test tests/lance-parity.test.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "smoke:domains": "node scripts/smoke-domains.mjs"
   },
   "dependencies": {
-    "@lancedb/lancedb": "0.40.0",
-    "apache-arrow": "18.1.0",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/server": "2.4.0",
     "@noble/hashes": "2.0.1",
-    "@vscode/tree-sitter-wasm": "0.3.1",
-    "ignore": "7.0.12",
-    "sharp": "0.35.5",
-    "tree-sitter-wasms": "0.1.13"
+    "@scure/bip39": "2.4.0",
+    "agents": "0.34.1",
+    "jose": "^6.1.0",
+    "zod": "^4.1.0"
   },
-  "devDependencies": { "@types/node": "24.10.0", "typescript": "5.9.3" },
-  "optionalDependencies": { "@huggingface/transformers": "4.3.1" },
-  "overrides": {
-    "@lancedb/lancedb@0.40.0": { "@huggingface/transformers": "$@huggingface/transformers" },
-    "@huggingface/transformers@4.3.1": { "sharp": "$sharp" }
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "5.9.3",
+    "wrangler": "^4.0.0"
   }
 }

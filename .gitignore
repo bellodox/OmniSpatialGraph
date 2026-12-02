@@ -18,3 +18,15 @@
 .osg/export/
 node_modules/
 dist/
+
+# Cloud 
+#/node_modules/
+/.generated/
+/.wrangler/
+/.build/
+/.dev.vars*
+!/.dev.vars.example
+/.env*
+/wrangler.local.jsonc
+/*.snapshot.json
+

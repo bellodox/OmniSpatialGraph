@@ -1,8 +1,14 @@
 # Changelog
 
-Notable changes, not a test transcript. The package remains private at **0.1.0-prototype.0**; no release or formal G0–G6 acceptance is claimed. Attributed proof and review boundaries live in the [handoff](docs/public-prototype.md).
+Notable changes, not a test transcript. The current cloud-branch root manifest declares private **osg-cloud 0.1.5**; earlier entries describe the local **0.1.0-prototype.0** prototype. No release or formal G0–G6 acceptance is claimed. Current cloud evidence lives in [validation](docs/VALIDATION.md#current-checkout-analysis--2026-12-02); historical local proof and review boundaries remain in the [prototype handoff](docs/public-prototype.md).
 
 ## [Unreleased]
+
+### Cloud branch working tree — 2026-12-02
+
+- Added experimental authenticated MCP/REST technical memory, isolated named SQLite graphs, a domain registry, federated recall, idempotent hypothesis writes, supersession, credential refusal and verified export. Remote import remains disabled; no deployment or security approval is claimed.
+- Replaced root package metadata and compilation settings with the cloud service package; retained upstream CLI sources are not a clean-install compatibility guarantee. The previous LanceDB storage test was replaced by SQLite tests, and the current default command does not run the retained upstream suite.
+- Corrected documentation that described an isolated overlay and per-write full verification. The root-level layout currently breaks upstream core staging. See the [current handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-02) for fresh evidence, historical attribution and remaining acceptance conditions.
 
 ### Fixed
 

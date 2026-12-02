@@ -1,15 +1,25 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
     "strict": true,
     "skipLibCheck": true,
-    "esModuleInterop": true,
-    "declaration": true,
-    "outDir": "dist",
-    "rootDir": "packages",
-    "types": ["node"]
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "lib": [
+      "ES2022"
+    ],
+    "types": [
+      "@cloudflare/workers-types",
+      "node"
+    ],
+    "allowJs": true,
+    "checkJs": false
   },
-  "include": ["packages/**/*.ts"]
+  "include": [
+    "src/**/*.ts",
+    ".generated/packages/**/*.ts",
+    "tests/*.ts"
+  ]
 }
