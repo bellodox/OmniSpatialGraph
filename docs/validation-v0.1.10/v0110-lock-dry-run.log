@@ -1,0 +1,441 @@
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: 'osg-cloud@0.1.10',
+npm warn EBADENGINE   required: { node: '^24.0.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/code-frame@8.0.6',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/compat-data@8.1.2',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/core@8.1.4',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/generator@8.1.4',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/helper-annotate-as-pure@8.0.0',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/helper-compilation-targets@8.0.7',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/helper-create-class-features-plugin@8.1.4',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/helper-globals@8.0.6',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/helper-member-expression-to-functions@8.1.2',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/helper-optimise-call-expression@8.0.0',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/helper-plugin-utils@8.0.1',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/helper-replace-supers@8.1.4',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/helper-skip-transparent-expression-wrappers@8.1.0',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/helper-string-parser@8.1.3',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/helper-validator-identifier@8.0.6',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/helper-validator-option@8.0.0',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/helpers@8.1.4',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/parser@8.1.3',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/plugin-proposal-decorators@8.0.2',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/plugin-syntax-decorators@8.0.1',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/template@8.1.2',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/traverse@8.1.4',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@babel/types@8.1.3',
+npm warn EBADENGINE   required: { node: '^22.18.0 || >=24.11.0' },
+npm warn EBADENGINE   current: { node: 'v22.16.0', npm: '10.9.2' }
+npm warn EBADENGINE }
+add zod 4.6.7
+add youch-core 0.3.3
+add youch 4.1.0-beta.10
+add yaml 2.9.1
+add ws 8.23.0
+add wrangler 4.170.0
+add workerd 1.20261129.1
+add wordwrapjs 5.1.1
+add which 2.0.2
+add whatwg-url 5.0.0
+add webidl-conversions 3.0.1
+add web-streams-polyfill 4.0.0-beta.3
+add verkit 0.5.0
+add update-browserslist-db 1.4.0
+add unenv 2.0.0-rc.24
+add undici-types 6.21.0
+add undici 7.30.2
+add typical 4.0.0
+add typescript 5.9.3
+add type-fest 0.20.2
+add tsx 4.23.15
+add tslib 2.9.1
+add tree-sitter-wasms 0.1.13
+add tr46 0.0.3
+add table-layout 4.1.1
+add array-back 6.2.3
+add supports-color 10.2.2
+add shebang-regex 3.0.0
+add shebang-command 2.0.0
+add sharp 0.35.5
+add serialize-error 8.1.0
+add semver 7.8.6
+add rolldown 1.3.4
+add reflect-metadata 0.2.2
+add protobufjs 7.6.6
+add postal-mime 2.7.6
+add platform 1.3.6
+add pkce-challenge 5.0.2
+add picomatch 4.0.7
+add picocolors 1.1.1
+add pathe 2.0.3
+add path-to-regexp 6.3.0
+add path-key 3.1.1
+add partysocket 1.3.0
+add openai 4.29.2
+add web-streams-polyfill 3.3.3
+add undici-types 5.26.5
+add @types/node 18.19.130
+add onnxruntime-web 1.31.0-dev.20260914-8d85527a0
+add onnxruntime-common 1.31.0-dev.20260911-2a43ec07e
+add flatbuffers 25.9.23
+add onnxruntime-node 1.30.0
+add onnxruntime-common 1.30.0
+add obug 3.0.0
+add object-keys 1.1.1
+add node-releases 2.0.67
+add node-fetch 2.7.0
+add node-domexception 1.0.0
+add nanoid 5.1.16
+add ms 2.1.3
+add miniflare 5.20261129.0-beta
+add mimetext 3.0.28
+add mime-types 2.1.35
+add mime-db 1.52.0
+add md5 2.3.0
+add math-intrinsics 1.1.0
+add matcher 4.0.0
+add long 5.3.2
+add lodash.camelcase 4.3.0
+add kleur 4.1.5
+add json5 2.2.3
+add json-bignum 0.0.3
+add jsesc 3.1.0
+add js-tokens 10.0.2
+add js-base64 3.9.8
+add jose 6.2.19
+add isexe 2.0.0
+add is-buffer 1.1.6
+add import-meta-resolve 4.2.0
+add ignore 7.0.12
+add humanize-ms 1.2.1
+add hasown 2.0.4
+add has-tostringtag 1.0.2
+add has-symbols 1.1.0
+add has-property-descriptors 1.0.2
+add has-flag 4.0.0
+add guid-typescript 1.0.9
+add gopd 1.2.0
+add globalthis 1.0.4
+add global-agent 4.1.8
+add get-proto 1.0.1
+add get-intrinsic 1.3.0
+add gensync 1.0.0-beta.2
+add function-bind 1.1.2
+add fsevents 2.3.3
+add formdata-node 4.4.1
+add form-data-encoder 1.7.2
+add form-data 4.0.6
+add flru 1.0.2
+add flatbuffers 24.12.23
+add find-replace 3.0.0
+add eventsource-parser 3.1.1
+add eventsource 3.0.7
+add event-target-shim 5.0.1
+add event-target-polyfill 0.0.4
+add escape-string-regexp 4.0.0
+add escalade 3.2.0
+add esbuild 0.28.2
+add es-set-tostringtag 2.1.0
+add es-object-atoms 1.1.2
+add es-errors 1.3.0
+add es-define-property 1.0.1
+add error-stack-parser-es 1.0.5
+add empathic 2.1.0
+add electron-to-chromium 1.5.497
+add dunder-proto 1.0.1
+add dotenv 16.3.1
+add digest-fetch 1.3.0
+add devtools-protocol 0.0.1182435
+add detect-libc 2.1.2
+add delayed-stream 1.0.0
+add define-properties 1.2.1
+add define-data-property 1.1.4
+add crypt 0.0.2
+add cross-spawn 7.1.2
+add cron-schedule 6.0.0
+add core-js-pure 3.51.0
+add cookie 1.1.1
+add convert-source-map 2.0.0
+add command-line-usage 7.0.4
+add typical 7.3.0
+add array-back 6.2.3
+add command-line-args 5.2.1
+add combined-stream 1.0.8
+add color-name 1.1.4
+add color-convert 2.0.1
+add cloudflare 5.2.0
+add undici-types 5.26.5
+add @types/node 18.19.130
+add charenc 0.0.2
+add chalk-template 0.4.0
+add supports-color 7.2.0
+add chalk 4.1.2
+add chalk 5.3.0
+add capnweb 0.12.0
+add caniuse-lite 1.0.30001829
+add call-bind-apply-helpers 1.0.2
+add browserslist 4.29.6
+add baseline-browser-mapping 2.11.41
+add base-64 0.1.0
+add asynckit 0.4.0
+add array-back 3.1.0
+add apache-arrow 18.1.0
+add @types/node 20.19.43
+add ansi-styles 4.3.0
+add agents 0.34.1
+add agentkeepalive 4.6.0
+add adm-zip 0.6.1
+add abort-controller 3.0.0
+add @vscode/tree-sitter-wasm 0.3.1
+add @types/yargs-parser 21.0.3
+add @types/yargs 17.0.24
+add @types/node-fetch 2.6.13
+add @types/node 22.20.7
+add @types/jsesc 2.5.1
+add @types/gensync 1.0.5
+add @types/convert-source-map 2.0.3
+add @types/command-line-usage 5.0.4
+add @types/command-line-args 5.2.3
+add @swc/helpers 0.5.24
+add @speed-highlight/core 1.2.24
+add @sindresorhus/is 7.2.0
+add @scure/bip39 2.4.0
+add @noble/hashes 2.4.0
+add @rolldown/pluginutils 1.1.1
+add @rolldown/plugin-babel 0.2.4
+add @rolldown/binding-win32-x64-msvc 1.3.4
+add @rolldown/binding-win32-arm64-msvc 1.3.4
+add @rolldown/binding-wasm32-wasi 1.3.4
+add @rolldown/binding-openharmony-arm64 1.3.4
+add @rolldown/binding-linux-x64-musl 1.3.4
+add @rolldown/binding-linux-x64-gnu 1.3.4
+add @rolldown/binding-linux-s390x-gnu 1.3.4
+add @rolldown/binding-linux-ppc64-gnu 1.3.4
+add @rolldown/binding-linux-arm64-musl 1.3.4
+add @rolldown/binding-linux-arm64-gnu 1.3.4
+add @rolldown/binding-linux-arm-gnueabihf 1.3.4
+add @rolldown/binding-freebsd-x64 1.3.4
+add @rolldown/binding-darwin-x64 1.3.4
+add @rolldown/binding-darwin-arm64 1.3.4
+add @rolldown/binding-android-arm64 1.3.4
+add @rolldown/binding-android-arm-eabi 1.3.4
+add @protobufjs/utf8 1.1.2
+add @protobufjs/pool 1.1.0
+add @protobufjs/path 1.1.2
+add @protobufjs/float 1.0.2
+add @protobufjs/fetch 1.1.1
+add @protobufjs/eventemitter 1.1.1
+add @protobufjs/codegen 2.0.5
+add @protobufjs/base64 1.1.2
+add @protobufjs/aspromise 1.1.2
+add @poppinss/exception 1.2.3
+add @poppinss/dumper 0.6.5
+add @poppinss/colors 4.1.6
+add @oxc-project/types 0.160.0
+add @opentelemetry/api 1.10.0
+add @noble/hashes 2.0.1
+add @modelcontextprotocol/server 2.4.0
+add @modelcontextprotocol/core 2.4.0
+add @modelcontextprotocol/client 2.4.0
+add @lancedb/lancedb-win32-x64-msvc 0.40.0
+add @lancedb/lancedb-win32-arm64-msvc 0.40.0
+add @lancedb/lancedb-linux-x64-musl 0.40.0
+add @lancedb/lancedb-linux-x64-gnu 0.40.0
+add @lancedb/lancedb-linux-arm64-musl 0.40.0
+add @lancedb/lancedb-linux-arm64-gnu 0.40.0
+add @lancedb/lancedb-darwin-arm64 0.40.0
+add @lancedb/lancedb 0.40.0
+add @jridgewell/trace-mapping 0.3.31
+add @jridgewell/sourcemap-codec 1.6.0
+add @jridgewell/resolve-uri 3.1.3
+add @jridgewell/gen-mapping 0.4.0-beta.0
+add @img/sharp-win32-x64 0.35.5
+add @img/sharp-win32-ia32 0.35.5
+add @img/sharp-win32-arm64 0.35.5
+add @img/sharp-webcontainers-wasm32 0.35.5
+add @img/sharp-wasm32 0.35.5
+add @img/sharp-linuxmusl-x64 0.35.5
+add @img/sharp-linuxmusl-arm64 0.35.5
+add @img/sharp-linux-x64 0.35.5
+add @img/sharp-linux-s390x 0.35.5
+add @img/sharp-linux-riscv64 0.35.5
+add @img/sharp-linux-ppc64 0.35.5
+add @img/sharp-linux-arm64 0.35.5
+add @img/sharp-linux-arm 0.35.5
+add @img/sharp-libvips-linuxmusl-x64 1.3.4
+add @img/sharp-libvips-linuxmusl-arm64 1.3.4
+add @img/sharp-libvips-linux-x64 1.3.4
+add @img/sharp-libvips-linux-s390x 1.3.4
+add @img/sharp-libvips-linux-riscv64 1.3.4
+add @img/sharp-libvips-linux-ppc64 1.3.4
+add @img/sharp-libvips-linux-arm64 1.3.4
+add @img/sharp-libvips-linux-arm 1.3.4
+add @img/sharp-libvips-darwin-x64 1.3.4
+add @img/sharp-libvips-darwin-arm64 1.3.4
+add @img/sharp-freebsd-wasm32 0.35.5
+add @img/sharp-darwin-x64 0.35.5
+add @img/sharp-darwin-arm64 0.35.5
+add @img/colour 1.1.0
+add @huggingface/transformers 4.3.1
+add @huggingface/tokenizers 0.2.0
+add @huggingface/jinja 0.5.13
+add @esbuild/win32-x64 0.28.2
+add @esbuild/win32-ia32 0.28.2
+add @esbuild/win32-arm64 0.28.2
+add @esbuild/sunos-x64 0.28.2
+add @esbuild/openharmony-arm64 0.28.2
+add @esbuild/openbsd-x64 0.28.2
+add @esbuild/openbsd-arm64 0.28.2
+add @esbuild/netbsd-x64 0.28.2
+add @esbuild/netbsd-arm64 0.28.2
+add @esbuild/linux-x64 0.28.2
+add @esbuild/linux-s390x 0.28.2
+add @esbuild/linux-riscv64 0.28.2
+add @esbuild/linux-ppc64 0.28.2
+add @esbuild/linux-mips64el 0.28.2
+add @esbuild/linux-loong64 0.28.2
+add @esbuild/linux-ia32 0.28.2
+add @esbuild/linux-arm64 0.28.2
+add @esbuild/linux-arm 0.28.2
+add @esbuild/freebsd-x64 0.28.2
+add @esbuild/freebsd-arm64 0.28.2
+add @esbuild/darwin-x64 0.28.2
+add @esbuild/darwin-arm64 0.28.2
+add @esbuild/android-x64 0.28.2
+add @esbuild/android-arm64 0.28.2
+add @esbuild/android-arm 0.28.2
+add @esbuild/aix-ppc64 0.28.2
+add @emnapi/runtime 1.11.3
+add @cspotcode/source-map-support 0.8.1
+add @jridgewell/trace-mapping 0.3.9
+add @cloudflare/workers-utils 0.60.0
+add @cloudflare/workers-types 5.20261201.1
+add @cloudflare/workerd-windows-64 1.20261129.1
+add @cloudflare/workerd-linux-arm64 1.20261129.1
+add @cloudflare/workerd-linux-64 1.20261129.1
+add @cloudflare/workerd-darwin-arm64 1.20261129.1
+add @cloudflare/workerd-darwin-64 1.20261129.1
+add @cloudflare/unenv-preset 2.16.2
+add @cloudflare/kv-asset-handler 0.5.1
+add @cfworker/json-schema 4.1.7
+add @babel/types 8.1.3
+add @babel/traverse 8.1.4
+add @babel/template 8.1.2
+add @babel/runtime-corejs3 7.29.16
+add @babel/runtime 7.29.16
+add @babel/plugin-syntax-decorators 8.0.1
+add @babel/plugin-proposal-decorators 8.0.2
+add @babel/parser 8.1.3
+add @babel/helpers 8.1.4
+add @babel/helper-validator-option 8.0.0
+add @babel/helper-validator-identifier 8.0.6
+add @babel/helper-string-parser 8.1.3
+add @babel/helper-skip-transparent-expression-wrappers 8.1.0
+add @babel/helper-replace-supers 8.1.4
+add @babel/helper-plugin-utils 8.0.1
+add @babel/helper-optimise-call-expression 8.0.0
+add @babel/helper-member-expression-to-functions 8.1.2
+add @babel/helper-globals 8.0.6
+add @babel/helper-create-class-features-plugin 8.1.4
+add @babel/helper-compilation-targets 8.0.7
+add @babel/helper-annotate-as-pure 8.0.0
+add @babel/generator 8.1.4
+add @babel/core 8.1.4
+add @babel/compat-data 8.1.2
+add @babel/code-frame 8.0.6
+
+added 316 packages in 423ms
+
+68 packages are looking for funding
+  run `npm fund` for details

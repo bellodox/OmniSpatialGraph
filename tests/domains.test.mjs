@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveSelection,resolveDomain,requireDomain,forwardDomain } from '../src/domains.ts';
-import { SQLiteGraphPort,rootRow } from '../src/storage.ts';
+import { SQLiteGraphPort,rootRow } from '../packages/storage-cloudflare/src/index.ts';
 import { sqliteDriver } from './sqlite-driver.mjs';
 test('domain selection is explicit and canonical; routing field is stripped',()=>{
  assert.deepEqual(resolveDomain({domain:'openspex',query:'test'}),{domain:'openspex',body:{query:'test'}});
@@ -29,4 +29,9 @@ test('named routing selects isolated real SQLite graphs with independent provisi
  const binding={getByName(name){if(!drivers.has(name))drivers.set(name,sqliteDriver());const driver=drivers.get(name);return {async fetch(req){const op=new URL(req.url).pathname.slice(1);const store=new SQLiteGraphPort(driver,op==='init');if(op==='remember')await store.publish(batch,'ROOT');return Response.json({head:await store.head('main'),rows:await store.rows()});}};}};
  const call=(domain,op)=>forwardDomain(binding,resolveDomain({domain}),op,'agent:cloud:test').then(r=>r.json());
  try{await call('openspex','init');await assert.rejects(call('spacexpanse','status'),{code:'NOT_INITIALIZED'});await call('spacexpanse','init');await call('openspex','remember');assert.equal((await call('openspex','status')).head,cid);assert.deepEqual(await call('spacexpanse','status'),{head:'ROOT',rows:[rootRow()]});await call('spacexpanse','remember');assert.equal((await call('spacexpanse','status')).head,cid);assert.equal(drivers.size,2);}finally{for(const driver of drivers.values())driver.close();}
+});
+test('registry boundary rejects duplicate, malformed and oversized catalogues before routing',async()=>{
+ const {checkedCatalogue}=await import('../src/domains.ts');const good={name:'fixture',description:'test',created_at:0,state:'ready'};
+ assert.deepEqual(checkedCatalogue([good]),[good]);assert.deepEqual(checkedCatalogue([]),[]);
+ for(const value of [null,[good,good],[{...good,created_at:-1}],[{...good,description:' x '}],[{...good,state:'broken'}],Array.from({length:33},(_,i)=>({...good,name:'domain-'+i}))])assert.throws(()=>checkedCatalogue(value),{code:'REGISTRY_UNAVAILABLE'});
 });

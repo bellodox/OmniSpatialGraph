@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Stage only the seven pinned upstream blobs; Git history is additional evidence, not a CI prerequisite.
+// Stage six pinned upstream blobs and one explicitly locked retrieval derivative; Git history is additional evidence.
 import { mkdir, readFile, rm, writeFile, mkdtemp, rename, realpath } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -15,6 +15,11 @@ const pin = JSON.parse(await readFile(new URL('./core-source-lock.json', import.
 if (pin.expectedBase !== base || JSON.stringify(Object.keys(pin.files)) !== JSON.stringify(paths.map(path=>'packages/'+path))) {
   throw new Error('Invalid pinned core source lock.');
 }
+const reviewedPath='packages/core/src/retrieval.ts';
+if (JSON.stringify(Object.keys(pin.reviewedFiles??{}))!==JSON.stringify([reviewedPath]) || !['sha256','crlfSha256'].every(k=>/^[0-9a-f]{64}$/.test(pin.reviewedFiles[reviewedPath][k]))) {
+  throw new Error('Invalid reviewed retrieval source lock.');
+}
+const approved=path=>pin.reviewedFiles[path]??pin.files[path];
 
 /** Read local Git evidence only; partial clones must not silently fetch missing objects. */
 function git(args) {
@@ -23,7 +28,7 @@ function git(args) {
 
 /** Verify the bytes actually read, allowing only the exact pinned LF or whole-file CRLF form. */
 function pinnedBytes(path, data) {
-  const expected = pin.files['packages/'+path];
+  const expected = approved('packages/'+path);
   const digest = createHash('sha256').update(data).digest('hex');
   if (digest === expected.sha256) return data;
   if (digest === expected.crlfSha256) {
@@ -65,19 +70,21 @@ if (gitRoot.status === 0) {
   throw new Error(`Cannot inspect Git source boundary (exit ${gitRoot.status}).`);
 }
 
-// The lock's SHA-256 values were generated from git show <base>:<path>, never from working-tree bytes.
-// This proves pinned content, not ancestry or authenticity of the checkout/lock itself.
-const manifest = {expectedBase:base, sourceRevision:revision, verifiedBase, verification:'pinned-content-sha256', ancestry, files:{}};
+// Original upstream hashes are retained. The one reviewed derivative is separately locked.
+// This proves exact approved content, not authenticity of the checkout/lock itself.
+const manifest = {expectedBase:base, sourceRevision:revision, verifiedBase, verification:'pinned-content-sha256', ancestry, reviewedChanges:{[reviewedPath]:{baseSha256:pin.files[reviewedPath].sha256,approvedSha256:approved(reviewedPath).sha256}}, files:{}};
 const sourceBytes = new Map();
 for (const path of paths) {
   let data;
   try { data = await readFile(resolve(root,'packages',path)); }
   catch { throw new Error(`Pinned core source unavailable: packages/${path}.`); }
   sourceBytes.set(path, pinnedBytes(path, data));
-  manifest.files[`packages/${path}`] = pin.files[`packages/${path}`].sha256;
+  manifest.files[`packages/${path}`] = approved(`packages/${path}`).sha256;
 }
 if (verifiedBase) {
-  const unchanged = git(['diff','--no-ext-diff','--no-textconv','--quiet',base,'--',...paths.map(path=>'packages/'+path)]);
+  const original = git(['show',`${base}:${reviewedPath}`]);
+  if(original.status!==0 || createHash('sha256').update(original.stdout).digest('hex')!==pin.files[reviewedPath].sha256)throw new Error('Reviewed retrieval base content mismatch.');
+  const unchanged = git(['diff','--no-ext-diff','--no-textconv','--quiet',base,'--',...paths.map(path=>'packages/'+path).filter(path=>path!==reviewedPath)]);
   if (unchanged.status !== 0) throw new Error(`Tracked core differs from pinned baseline ${base} (Git diff exit ${unchanged.status}).`);
 }
 
@@ -108,4 +115,4 @@ try {
   throw error;
 }
 await rm(temporary,{recursive:true,force:true});
-console.log(`Staged ${paths.length} upstream source files from ${revision}; pinned content verified, ancestry: ${ancestry}. No LanceDB/native code included.`);
+console.log(`Staged ${paths.length} source files from ${revision}; approved content verified (one retrieval derivative), ancestry: ${ancestry}. No LanceDB/native code included.`);

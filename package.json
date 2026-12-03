@@ -1,6 +1,6 @@
 {
   "name": "osg-cloud",
-  "version": "0.1.5",
+  "version": "0.1.10",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -9,8 +9,8 @@
   },
   "scripts": {
     "prepare:core": "node scripts/stage-core.mjs",
-    "test:storage": "node --experimental-strip-types --test tests/storage.test.mjs tests/http.test.mjs tests/recall.test.mjs tests/domains.test.mjs tests/registry.test.mjs tests/federated.test.mjs tests/read-snapshot.test.mjs",
-    "test": "npm run prepare:core && node --test tests/staging.test.mjs tests/dependency-security.test.mjs && npm run test:storage && tsx --test tests/core.test.ts tests/auth.test.ts tests/hardening.test.ts tests/verified-store.test.ts",
+    "test:storage": "node --experimental-strip-types --test tests/client.test.mjs tests/storage.test.mjs tests/http.test.mjs tests/recall.test.mjs tests/domains.test.mjs tests/registry.test.mjs tests/federated.test.mjs tests/read-snapshot.test.mjs",
+    "test": "npm run prepare:core && node --test tests/staging.test.mjs tests/dependency-security.test.mjs && npm run test:storage && tsx --test tests/core.test.ts tests/auth.test.ts tests/hardening.test.ts tests/verified-store.test.ts tests/retrieval.test.ts tests/upgrade-regression.test.ts",
     "typecheck": "npm run prepare:core && tsc --noEmit",
     "dev": "npm run prepare:core && wrangler dev",
     "build": "npm run prepare:core && wrangler deploy --dry-run --outdir .build",
@@ -20,10 +20,12 @@
     "test:worker": "npm run build && node --test tests/local-worker.test.mjs",
     "test:parity": "node --experimental-strip-types --test tests/lance-parity.test.mjs",
     "smoke": "node scripts/smoke.mjs",
-    "smoke:domains": "node scripts/smoke-domains.mjs"
+    "smoke:domains": "node scripts/smoke-domains.mjs",
+    "release:check": "node scripts/release-check.mjs",
+    "local": "node dist/cli/src/public.js",
+    "test:legacy:full": "npm run build:legacy && node --test tests/audit-fixes.test.mjs tests/cli-packaging.test.mjs tests/contract.test.mjs tests/diagnostics.test.mjs tests/embeddings.test.mjs tests/features.test.mjs tests/graph.test.mjs tests/independent.test.mjs tests/languages.test.mjs tests/legacy-storage.test.mjs tests/memory.test.mjs tests/migrate.test.mjs tests/package.test.mjs tests/participation.test.mjs tests/provider.test.mjs tests/restore.test.mjs tests/retry.test.mjs tests/security.test.mjs tests/swift.test.mjs tests/treesitter.test.mjs tests/world.test.mjs && npm run test:parity"
   },
   "dependencies": {
-    "@modelcontextprotocol/client": "2.4.0",
     "@modelcontextprotocol/server": "2.4.0",
     "@noble/hashes": "2.0.1",
     "@scure/bip39": "2.4.0",
@@ -56,6 +58,40 @@
     },
     "@huggingface/transformers@4.3.1": {
       "sharp": "0.35.5"
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/core/src/index.d.ts",
+      "default": "./dist/core/src/index.js"
+    },
+    "./core": {
+      "types": "./dist/core/src/index.d.ts",
+      "default": "./dist/core/src/index.js"
+    },
+    "./contracts": {
+      "types": "./dist/contracts/src/index.d.ts",
+      "default": "./dist/contracts/src/index.js"
+    },
+    "./world": {
+      "types": "./dist/core/src/world.d.ts",
+      "default": "./dist/core/src/world.js"
+    },
+    "./participation": {
+      "types": "./dist/core/src/participation.d.ts",
+      "default": "./dist/core/src/participation.js"
+    },
+    "./storage-cloudflare": {
+      "types": "./dist/storage-cloudflare/src/index.d.ts",
+      "default": "./dist/storage-cloudflare/src/index.js"
+    },
+    "./storage-lance": {
+      "types": "./dist/storage-lance/src/index.d.ts",
+      "default": "./dist/storage-lance/src/index.js"
+    },
+    "./indexing-kilo": {
+      "types": "./dist/indexing-kilo/src/index.d.ts",
+      "default": "./dist/indexing-kilo/src/index.js"
     }
   }
 }

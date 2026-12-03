@@ -1,0 +1,109 @@
+TAP version 13
+# (node:4012) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:4012) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# Subtest: actual core A01: retain small candidate despite local total larger than final context
+ok 1 - actual core A01: retain small candidate despite local total larger than final context
+  ---
+  duration_ms: 39.97735
+  type: 'test'
+  ...
+# Subtest: actual core A02: resolve 12 disjoint old matches without successor retrieval calls, preserve temporal views
+ok 2 - actual core A02: resolve 12 disjoint old matches without successor retrieval calls, preserve temporal views
+  ---
+  duration_ms: 22.559014
+  type: 'test'
+  ...
+# Subtest: actual core resolves long transitive chains and deduplicates common terminal
+ok 3 - actual core resolves long transitive chains and deduplicates common terminal
+  ---
+  duration_ms: 3.831935
+  type: 'test'
+  ...
+# Subtest: actual core rejects cycles and ambiguous supersession instead of reporting current knowledge
+ok 4 - actual core rejects cycles and ambiguous supersession instead of reporting current knowledge
+  ---
+  duration_ms: 4.141522
+  type: 'test'
+  ...
+# Subtest: actual core enforces independent intermediate and individual UTF-8 bounds and reports omissions
+ok 5 - actual core enforces independent intermediate and individual UTF-8 bounds and reports omissions
+  ---
+  duration_ms: 52.616931
+  type: 'test'
+  ...
+# (node:4013) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:4013) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# Subtest: cache head views are isolated and remain pinned across later commits
+ok 6 - cache head views are isolated and remain pinned across later commits
+  ---
+  duration_ms: 39.582576
+  type: 'test'
+  ...
+# Subtest: caller mutation after durable publish cannot change the cache payload
+ok 7 - caller mutation after durable publish cannot change the cache payload
+  ---
+  duration_ms: 11.066278
+  type: 'test'
+  ...
+# Subtest: status invalidates stale verified cache and rejects missing HEAD
+ok 8 - status invalidates stale verified cache and rejects missing HEAD
+  ---
+  duration_ms: 5.266607
+  type: 'test'
+  ...
+# Subtest: seed cap metadata counts lexical matches before the inherited 24-seed limit
+ok 9 - seed cap metadata counts lexical matches before the inherited 24-seed limit
+  ---
+  duration_ms: 10.946047
+  type: 'test'
+  ...
+# Subtest: generic custom kinds and non-memory tag objects retain canonical graph behavior
+ok 10 - generic custom kinds and non-memory tag objects retain canonical graph behavior
+  ---
+  duration_ms: 5.428142
+  type: 'test'
+  ...
+# (node:4014) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:4014) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# Subtest: cached rows are immutable for every verified read method, including nested extent arrays
+ok 11 - cached rows are immutable for every verified read method, including nested extent arrays
+  ---
+  duration_ms: 11.485681
+  type: 'test'
+  ...
+# Subtest: accepted publication takes ownership of nested input values
+ok 12 - accepted publication takes ownership of nested input values
+  ---
+  duration_ms: 2.907903
+  type: 'test'
+  ...
+# Subtest: publication exceptions discard cached state even when storage committed before throwing
+ok 13 - publication exceptions discard cached state even when storage committed before throwing
+  ---
+  duration_ms: 21.082363
+  type: 'test'
+  ...
+# Subtest: cache refresh failure after durable publication still succeeds and reloads on the next read
+ok 14 - cache refresh failure after durable publication still succeeds and reloads on the next read
+  ---
+  duration_ms: 3.723482
+  type: 'test'
+  ...
+# Subtest: failed CAS drops an obsolete verified cache before the next read
+ok 15 - failed CAS drops an obsolete verified cache before the next read
+  ---
+  duration_ms: 3.25779
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 582.094831

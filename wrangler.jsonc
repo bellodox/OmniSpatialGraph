@@ -4,8 +4,9 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": true,
+  "workers_dev": false,
   "preview_urls": false,
+  "routes": [{ "pattern": "cloud.osg.bellodox.com", "custom_domain": true }],
   "durable_objects": {
     "bindings": [{ "name": "OSG_MEMORY", "class_name": "OsgMemory" }, { "name": "OSG_REGISTRY", "class_name": "OsgRegistry" }]
   },
@@ -17,7 +18,11 @@
     "AUTH_JWKS_URL": "https://bellodox.eu.auth0.com/.well-known/jwks.json",
     "ALLOWED_ORIGINS": "",
     "API_TOKEN_SCOPES": "",
-    "AUTH_CLIENT_IDS": ""
+    "AUTH_CLIENT_IDS": "",
+    // Longest accepted OAuth token lifetime (300..86400). Match the Auth0 API token expiration.
+    "AUTH_MAX_TOKEN_SECONDS": "3600",
+    // "true" lets OAuth tokens carry osg:admin. Keep "false": assistants only read and append.
+    "AUTH_OAUTH_ADMIN": "false"
   },
   "observability": { "enabled": true }
 }

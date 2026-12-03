@@ -1,65 +1,29 @@
 # OSG Cloud
 
-**Experimental cloud branch extension | v0.1.5 | 2026-12-02**
+**Experimental cloud branch | v0.1.10 | 2026-12-02**
 
-OSG Cloud exposes the existing OmniSpatialGraph Multi graph engine as a single-owner, authenticated remote technical-memory service. It runs on one Cloudflare Worker and one isolated SQLite-backed Durable Object per registered knowledge domain, plus a small domain registry Durable Object. It preserves the upstream graph row format, canonical hashes, commit IDs, historical queries and typed retrieval, rather than introducing a second graph engine. It does not execute Orbiter/SpaceXpanse physics, transfer splat assets or replace native ChatGPT memory.
+OSG Cloud exposes OmniSpatialGraph as a single-owner, authenticated remote technical-memory service. It runs on one Cloudflare Worker and one isolated SQLite-backed Durable Object per knowledge domain, plus a small registry Durable Object. It preserves canonical GraphPort, row format, hashes, commit IDs and temporal queries. It does not execute Orbiter/SpaceXpanse physics, transfer splat assets or replace native ChatGPT memory.
 
-**Status:** repaired experimental implementation with attributed independent local validation. The designated [current handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-02) records exact results, pending final reviews and remaining acceptance gaps. Earlier staging failures and packaged benchmarks remain historical evidence. No formal OSG gate acceptance, legal clearance, free-plan performance or production security certification is claimed.
+**Status:** corrected full-source archive, based on the supplied v0.1.9 codebase and compared against v0.1.7. See [current audit and evidence](docs/AUDIT-v0.1.10.md), [scope](docs/SCOPE-v0.1.10.md) and [validation](docs/VALIDATION.md). Local component results are not production acceptance.
 
-See [frozen scope](docs/SCOPE-v0.1.5.md) and [validation](docs/VALIDATION.md) for the exact changes and evidence.
+## 1. Build from the repository root
 
-## 1. Current checkout layout
+This is a full codebase, not the historical nested overlay. Preserve and review existing checkout changes, `.git` history and runtime stores; never overwrite them with this archive. There is one root private `osg-cloud` dependency manifest and lockfile. The legacy/local sources remain under `packages/`. The cloud build stages six exact upstream files plus one explicitly locked, reviewed retrieval derivative (restoring the v0.1.7 opt-in mode). The [staging helper](scripts/stage-core.mjs) accepts exact approved LF or whole-file CRLF bytes. Full-history Git must prove ancestry and unchanged other staged files; shallow/no-Git archives establish content equality only. No unverified-base escape hatch is accepted.
 
-The verified Git branch is **cloud**, HEAD **52a8b30c0ad30f54a093c2a0e4dccfadbb7da372**. The earlier repair set is committed; the bounded CI staging repair remains uncommitted. Its [current evidence and review boundary](docs/VALIDATION.md#bounded-cloudflare-ci-staging-repair--2026-12-02) supersede earlier staging guidance. Cloud source, client, configuration and package metadata are at the repository root, not in a separate deployment directory. This is not an additive nested overlay. Retained upstream source remains under the packages directory.
-
-The shared [source-layout resolver](scripts/source-layout.mjs) supports root and nested layouts, preferring the package root. The repaired [staging helper](scripts/stage-core.mjs) checks seven retained source files against an [offline pinned-content lock](scripts/core-source-lock.json), accepting only exact pinned LF or whole-file CRLF forms and staging canonical LF bytes. Full-history Git still requires ancestry and unchanged tracked core; shallow/no-Git content equality is explicitly not ancestry. No fetch or unverified-base override is needed or accepted. Publish the repair before rerunning the existing Cloudflare build command from the repository root; remote success remains unverified. See [CI staging guidance](docs/DEPLOYMENT.md#cloudflare-builds-staging). Use Node 24 and the following root commands; use the separate legacy build/test boundary for retained CLI sources. Root metadata does not restore the original publishable CLI package.
+Use the current Node 24 LTS patch release, from the extracted root:
 
 ```sh
-npm ci --ignore-scripts --include=optional --workspaces=false
+npm ci --ignore-scripts --include=optional
 npm run typecheck
 npm test
 npm run build
-npm run test:legacy
+npm run test:legacy:full
 npm run test:worker
 ```
 
-## Historical overlay instructions — not applicable to this layout
+Or run `npm run release:check` to execute these local release gates together, without remote deployment. Full-history-specific staging tests explicitly skip in an archive. Review skips; use the actual pinned descendant Git checkout for ancestry acceptance.
 
-The following instructions describe the originally packaged nested overlay. They are retained for provenance, not as commands to execute against this root-level working tree.
-
-The ZIP is an **additive overlay**, not a full clone. It contains only `cloud/`. It was designed against `multi` at `d4ba8db2150afdb4b11382c9862e0a59305b374d`. The source repository and its existing package lock, contracts, core, LanceDB adapter, CLI and frozen MVP specification are not modified. The new isolated deployment directory is an experimental scope decision, not a change to the frozen root-layout specification.
-
-In a clean checkout of `bellodox/OmniSpatialGraph`:
-
-```sh
-git fetch origin multi
-git switch -c cloud d4ba8db2150afdb4b11382c9862e0a59305b374d
-# Extract the ZIP into the repository root. It must create ./cloud/README.md.
-git status --short
-```
-
-If a `cloud` branch or directory already exists, stop and inspect differences. Do not overwrite or reset existing work. No GitHub writes were made during preparation of this overlay. This experimental version assumes a fresh Worker/DO namespace, not migration from an earlier deployment. Replace the old cloud source directory after review; do not retain obsolete files or copy runtime data.
-
-```sh
-cd cloud
-npm ci --ignore-scripts --include=optional --workspaces=false
-npm run typecheck
-npm test
-npm run build
-```
-
-Historical overlay validation used Node 22.23.5; current acceptance requires Node 24 and the root installation commands above. The overlay staged seven upstream files into an ignored generated directory and did not bundle LanceDB, Arrow, Tree-sitter or the local embedding model. Its real-base-checkout requirement and unverified-base escape-hatch guidance are superseded by the current [offline pinned-content verification](scripts/stage-core.mjs). The former [OSG_ALLOW_UNVERIFIED_BASE](scripts/stage-core.mjs:61) setting cannot bypass verification; do not set it or fetch full history as a workaround for the repaired CI path.
-
-When the gates pass, inspect the staged files, including the new cloud lockfile, before committing:
-
-```sh
-git add cloud
-git diff --cached --stat
-git commit -m "Add experimental OSG Cloud memory service"
-git push -u origin cloud
-```
-
-These are instructions for the operator; no push is performed automatically.
+`npm run build:legacy` compiles the retained local CLI and both storage adapters; `npm run local -- --help` invokes the local launcher. The private root package exposes `osg-cloud/core`, `osg-cloud/contracts`, `osg-cloud/world`, `osg-cloud/participation`, `osg-cloud/storage-lance`, `osg-cloud/storage-cloudflare` and `osg-cloud/indexing-kilo` after compilation. The original public-package publication workflow is not part of this experimental cloud release.
 
 ## 2. What it provides
 
@@ -68,9 +32,9 @@ These are instructions for the operator; no push is performed automatically.
 - JSON REST operations for non-MCP clients, including explicit operator provisioning and verified snapshot export (remote import disabled).
 - A durable SQLite `GraphPort` with immutable element/commit rows and transactional HEAD CAS. A losing writer inserts nothing.
 - Credential-like text is refused rather than stored: API keys and passwords, wallet private keys (WIF, `xprv`), Nostr `nsec`, seed phrases and key-like tokens. History is permanent, so keep real secrets out regardless.
-- Capacity per domain: 20,000 rows and 12 MiB, about 2,780 typical memories. Writes then fail with `CAPACITY`; there is no remote import, so plan an export and a new domain before that.
+- Capacity per domain: 20,000 rows and 12 MiB; the number of memories varies with row sizes and links. Writes then fail with `CAPACITY`; there is no remote import, so plan an export and a new domain before that.
 - Topics shard automatically (`memory:concept:<topic>`, `<topic>~2`, ...) so busy topics keep linking.
-- Existing OSG lexical search, typed graph expansion, budgeted context, temporal snapshots and provenance.
+- Existing OSG lexical search, typed graph expansion, temporal snapshots and provenance. One candidate retrieval pass per selected domain; independent 64-item/96-KiB transport limits and one final global item budget. Explicit lexical-cap and known-omission metadata.
 - Cloud episode ingestion with stable named topics, exact entity links, authenticated pseudonymous actors, explicit expected HEAD and durable idempotency keys.
 - Hypothesis-only agent writes; no approval, policy mutation, raw source ingestion, arbitrary SQL or deletion tools.
 - Verified export of original committed rows; remote import and cross-backend transfer acceptance deferred. No file synchronization, multi-master replication or merge protocol.
@@ -79,7 +43,7 @@ Architecture and tradeoffs: [Architecture](docs/architecture.md). Setup: [Deploy
 
 ## 3. Deploy the first disposable memory graph
 
-Read `docs/DEPLOYMENT.md` first. Use a separate disposable Worker for testing; select an actual `RESOURCE_URL` in `wrangler.jsonc`; snapshot import is disabled in code. Do not deploy real project data before all auth/acceptance gates pass.
+Read `docs/DEPLOYMENT.md` first. Use a separate disposable Worker for testing; select an actual `RESOURCE_URL` and matching custom-domain route in `wrangler.jsonc`; snapshot import is disabled in code. Do not deploy real project data before all auth/acceptance gates pass.
 
 The minimal Cloudflare resources are Workers and SQLite-backed Durable Objects; no paid container, D1, R2, KV, Vectorize, Workers AI or Cron is required. Workers Free is a **candidate** starting plan, not a verified cost guarantee. The OAuth provider is separate and may have its own costs.
 
@@ -128,4 +92,4 @@ Export verified snapshots per domain regularly to operator-controlled encrypted 
 
 ## 5. License and evidence
 
-First-party cloud additions are intended for the repository's Apache-2.0 license. The pinned source retains its existing copyright/license headers. This overlay contains no third-party dependency binaries or vendored SDK code. Cloud dependency licenses and distribution obligations still require operator review; see [NOTICE](NOTICE.md). Research and source links are in [Architecture](docs/architecture.md).
+First-party cloud additions are intended for the repository's Apache-2.0 license. The retained source keeps its existing copyright/license headers. This full-source archive contains no third-party dependency binaries or vendored SDK code. Cloud dependency licenses and distribution obligations still require operator review; see [NOTICE](NOTICE.md). Research and source links are in [Architecture](docs/architecture.md).

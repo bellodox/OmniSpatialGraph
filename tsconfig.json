@@ -20,6 +20,8 @@
   "include": [
     "src/**/*.ts",
     ".generated/packages/**/*.ts",
+    "packages/storage-cloudflare/src/**/*.ts",
+    "packages/contracts/src/index.ts",
     "tests/*.ts"
   ]
 }

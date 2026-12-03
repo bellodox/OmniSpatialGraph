@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { CloudflareStorageError } from '../packages/storage-cloudflare/src/index.ts';
 export class CloudError extends Error {
   readonly code: string;
   readonly httpStatus: number;
@@ -8,6 +9,10 @@ export class CloudError extends Error {
 }
 export function fault(error: unknown): {status:number; error:{code:string;message:string}} {
   if (error instanceof CloudError) return {status:error.httpStatus,error:{code:error.code,message:error.message}};
+  if (error instanceof CloudflareStorageError) {
+    const status = {invalid:400,limit:413,conflict:409,unavailable:503}[error.kind];
+    return {status,error:{code:error.code,message:error.message}};
+  }
   // Recognize a narrow list of OSG errors; never forward untrusted raw inputs, stack traces or SQL.
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
   const known: Record<string,[number,string]> = {

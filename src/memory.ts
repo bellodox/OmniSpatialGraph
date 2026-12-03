@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Additive cloud-specific episode ingestion: the upstream commit/hash/recall code is reused.
 import type { GraphPort, GraphRow } from '../.generated/packages/contracts/src/index.js';
-import { commit, type Proposal } from '../.generated/packages/core/src/graph.js';
+import { commit, type Proposal, type HeadView } from '../.generated/packages/core/src/graph.js';
 import { hash } from '../.generated/packages/core/src/hash.js';
 import { headView } from '../.generated/packages/core/src/state.js';
 import { containsSecret } from './secrets.ts';
@@ -17,7 +17,7 @@ const checkedText=(s:string)=>{
   if(containsSecret(normalized))throw new CloudError('SECRET_DETECTED','Credential-like content rejected. Remove sensitive information before saving.');
   return normalized;
 };
-export async function recordMemory(store:GraphPort,input:RememberInput,actor:string){
+export async function recordMemory(store:GraphPort,input:RememberInput,actor:string,verifiedView?:HeadView){
   if(!CLOUD_ACTOR.test(actor))throw new CloudError('BAD_ACTOR','Missing authenticated actor.',403);
   const tags=unique(input.tags.map(checkedText));
   const topics=unique(input.topics.map(checkedText));
@@ -26,7 +26,7 @@ export async function recordMemory(store:GraphPort,input:RememberInput,actor:str
   const semantic={task:checkedText(input.task),decision:checkedText(input.decision),outcome:checkedText(input.outcome),tags,topics,entities,supersedes,source_ref:input.source_ref?checkedText(input.source_ref):null};
   const fingerprint=hash(semantic);
   const episodeId=`agent:episode:cloud-${hash({actor,key:input.idempotency_key}).slice(0,40)}`;
-  const view=await headView(store);
+  const view=verifiedView??await headView(store);
   // Idempotency survives eviction, supersession, and export/import. HEAD is excluded from fingerprint.
   const existing=view.state.get(episodeId);
   if(existing){

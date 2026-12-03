@@ -68,6 +68,9 @@ export interface ContextOptions {
   now?: number;
   /** Optional meaning-based candidates. Used only for task queries; the keyword search runs either way. */
   vectors?: QueryVectors;
+  /** Opt-in bounded candidate retrieval. Resolve supersession before materialization;
+   * the caller owns final context packing. Default local retrieval is unchanged. */
+  candidates?: { maxItems: number; maxBytes: number; maxItemBytes: number };
 }
 
 /** Cosine similarity below which a vector match is ignored. A starting value; tune it against recall measurements. */
@@ -98,15 +101,17 @@ export async function context(store: GraphPort, query: string, maxTokens: number
   const score = new Map<string, number>();
   const reason = new Map<string, { via: string | null; edge: string | null; hops: number; score: number; seed?: 'keyword' | 'meaning' | 'both' }>();
   const queryTokens = [...new Set(tokenize(query))];
+  let lexicalMatches = 0;
   const propsCache = new Map<string, Record<string, unknown>>();
   const props = (row: GraphRow) => { let value = propsCache.get(row.row_key); if (!value) { value = propsOf(row); propsCache.set(row.row_key, value); } return value; };
   const entityNames = (row: GraphRow): string => {
     const list = props(row).entities;
     return Array.isArray(list) ? list.map((id) => String(id).replace(/^.*[#:/]/, '')).join(' ') : '';
   };
+  const tagsOf = (p: Record<string, unknown>) => Array.isArray(p.tags) ? p.tags.filter((tag): tag is string => typeof tag === 'string').join(' ') : '';
   const textOf = (row: GraphRow) => {
     const p = props(row);
-    return `${row.element_id} ${p.name ?? ''} ${p.path ?? ''} ${p.task ?? ''} ${p.decision ?? ''} ${p.outcome ?? ''} ${(p.tags as string[] | undefined)?.join(' ') ?? ''} ${entityNames(row)}`;
+    return `${row.element_id} ${p.name ?? ''} ${p.path ?? ''} ${p.task ?? ''} ${p.decision ?? ''} ${p.outcome ?? ''} ${tagsOf(p)} ${entityNames(row)}`;
   };
   if (entity !== undefined) {
     if (state.has(entity) && !state.get(entity)!.src) { score.set(entity, 1); reason.set(entity, { via: null, edge: null, hops: 0, score: 1 }); }
@@ -125,7 +130,7 @@ export async function context(store: GraphPort, query: string, maxTokens: number
       const p = props(row);
       // Field weights by repetition. Code is found by its name; paths and ids only break ties.
       // Episodes are found by task and tags, then decision and the names of the code they concern.
-      const tags = (p.tags as string[] | undefined)?.join(' ') ?? '';
+      const tags = tagsOf(p);
       const episode = row.kind === 'episode';
       const heavy = episode ? `${p.task ?? ''} ${tags}` : `${p.name ?? ''} ${tags}`;
       const medium = episode ? `${p.decision ?? ''} ${entityNames(row)}` : '';
@@ -148,6 +153,7 @@ export async function context(store: GraphPort, query: string, maxTokens: number
       return total;
     });
     const top = Math.max(0, ...raw);
+    lexicalMatches = raw.filter(value => value > 0).length;
     docs.map((doc, i) => [doc, raw[i]!] as const).filter(([, value]) => value > 0).sort((a, b) => b[1] - a[1] || (a[0].row.element_id < b[0].row.element_id ? -1 : 1)).slice(0, 24)
       .forEach(([doc, value]) => { const normalized = value / top; score.set(doc.row.element_id, normalized); reason.set(doc.row.element_id, { via: null, edge: null, hops: 0, score: normalized }); });
   }
@@ -212,6 +218,9 @@ export async function context(store: GraphPort, query: string, maxTokens: number
     if (Array.isArray(list)) for (const id of list) {
       const target = typeof id === 'string' ? state.get(id) : undefined;
       if (id !== row.element_id && target?.kind === 'episode' && target.status === 'hypothesis' && target.op === 'assert' && !target.src) {
+        if (options.candidates && supersededBy.has(id) && supersededBy.get(id) !== row.element_id) {
+          throw new OsgError('STATE_CONFLICT', 'Ambiguous episode supersession');
+        }
         supersededBy.set(id, row.element_id);
       }
     }
@@ -254,8 +263,46 @@ export async function context(store: GraphPort, query: string, maxTokens: number
     if (entity === row.element_id) value += 10;
     return value;
   };
-  const ranked = nodes.filter((row) => score.has(row.element_id))
+  let ranked = nodes.filter((row) => score.has(row.element_id))
     .sort((a, b) => finalScore(b) - finalScore(a) || newestFirst(a, b) || (a.element_id < b.element_id ? -1 : 1));
+
+  // Candidate mode uses the already computed valid-time state and successor map.
+  // Preserve the best matched rank, resolve transitive chains once, and never
+  // return an obsolete episode merely because its successor did not match text.
+  const candidateMode = options.candidates;
+  if (candidateMode) {
+    const { maxItems, maxBytes, maxItemBytes } = candidateMode;
+    if (![maxItems, maxBytes, maxItemBytes].every(n => Number.isSafeInteger(n) && n > 0) || maxBytes < 2 || maxItemBytes > maxBytes - 2) {
+      throw new OsgError('INVALID_SCHEMA', 'Invalid candidate limits');
+    }
+    const terminals = new Map<string, { id: string; distance: number }>();
+    const resolved = new Map<string, GraphRow>();
+    for (const match of ranked) {
+      let id = match.element_id;
+      const chain = new Set<string>();
+      let distance = 0;
+      while (supersededBy.has(id)) {
+        const cached = terminals.get(id);
+        if (cached !== undefined) { id = cached.id; distance = cached.distance; break; }
+        if (chain.has(id)) throw new OsgError('STATE_CONFLICT', 'Supersession cycle');
+        chain.add(id);
+        id = supersededBy.get(id)!;
+      }
+      distance += chain.size;
+      let remaining = distance;
+      for (const prior of chain) terminals.set(prior, { id, distance: remaining-- });
+      if (resolved.has(id)) continue;
+      const row = state.get(id);
+      if (!row || row.src) throw new OsgError('STATE_CONFLICT', 'Missing supersession target');
+      if (!reason.has(id)) {
+        const inherited = reason.get(match.element_id)!;
+        score.set(id, score.get(match.element_id)!);
+        reason.set(id, { via: match.element_id, edge: 'supersedes', hops: inherited.hops + distance, score: inherited.score, ...(inherited.seed ? { seed: inherited.seed } : {}) });
+      }
+      resolved.set(id, row);
+    }
+    ranked = [...resolved.values()];
+  }
 
   // Pack within the budget, counting the exact serialized size. A share of the budget is reserved for
   // episodes, because remembered decisions are what the code graph cannot supply.
@@ -264,6 +311,9 @@ export async function context(store: GraphPort, query: string, maxTokens: number
   let used = JSON.stringify({ items: [], graphCommitId: head }).length;
   const reserve = Math.floor(budget * 0.45);
   let episodeBytes = 0;
+  let candidateBytes = 2;
+  let omittedCandidates = 0;
+  const encoder = candidateMode ? new TextEncoder() : null;
   const pack = async (row: GraphRow, limit: number): Promise<boolean> => {
     const p = props(row);
     const located = typeof p.path === 'string' && row.extent?.ext_min?.[0] != null && row.extent.ext_max?.[0] != null;
@@ -286,7 +336,11 @@ export async function context(store: GraphPort, query: string, maxTokens: number
         ...(snippet ? { snippet: { untrusted: true as const, value: snippet } } : {}),
         data: { untrusted: true, value: p } };
     };
-    const fits = (item: ContextItem) => used + JSON.stringify(item).length + packed.size <= limit;
+    const fits = (item: ContextItem) => {
+      if (!candidateMode) return used + JSON.stringify(item).length + packed.size <= limit;
+      const bytes = encoder!.encode(JSON.stringify(item)).byteLength;
+      return bytes <= candidateMode.maxItemBytes && candidateBytes + bytes + (packed.size ? 1 : 0) <= candidateMode.maxBytes;
+    };
     // `false` serializes shorter than `true`: if even that does not fit, skip the file read.
     if (!fits(build(false))) return false;
     const isStale = located ? await stale(p.path as string, row.source_hash) : false;
@@ -297,12 +351,21 @@ export async function context(store: GraphPort, query: string, maxTokens: number
     }
     let item = build(isStale, snippet);
     if (!fits(item)) { item = build(isStale); if (!fits(item)) return false; }
-    const size = JSON.stringify(item).length;
+    const serialized = JSON.stringify(item);
+    const size = serialized.length;
+    if (candidateMode) candidateBytes += encoder!.encode(serialized).byteLength + (packed.size ? 1 : 0);
     used += size;
     if (isEpisode) episodeBytes += size;
     packed.set(row.element_id, item);
     return true;
   };
+  if (candidateMode) {
+    for (const row of ranked) {
+      if (packed.size >= candidateMode.maxItems || !await pack(row, budget)) omittedCandidates++;
+    }
+    const items = [...packed.values()];
+    return { graphCommitId: head, items, estimatedTokens: Math.ceil(candidateBytes / 4), maxTokens, omittedCandidates, lexicalMatches, lexicalSeedLimitReached: lexicalMatches >= 24, ...(asOf ? { asOf } : {}) };
+  }
   if (entity !== undefined && ranked[0]?.element_id === entity) await pack(ranked[0], budget);
   for (const row of ranked) if (row.kind === 'episode' && !packed.has(row.element_id) && episodeBytes < reserve) await pack(row, budget);
   for (const row of ranked) if (!packed.has(row.element_id)) await pack(row, budget);

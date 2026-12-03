@@ -30,6 +30,7 @@ export function json(data:unknown,status=200,extra:HeadersInit={}):Response {
   return new Response(JSON.stringify(data),{status,headers});
 }
 export const BODY_DEADLINE_MS=10_000;
+export function requireActiveRequest(signal?:AbortSignal){if(signal?.aborted)throw new CloudError('REQUEST_ABORTED','Request was cancelled.',408);}
 export async function boundedBytes(request:Request,limit=MAX_INPUT_BYTES,deadlineMs=BODY_DEADLINE_MS):Promise<Uint8Array> {
   const declared=request.headers.get('content-length');
   if(declared!==null && (!/^\d+$/.test(declared)||Number(declared)>limit)) throw new CloudError('BODY_LIMIT','Request body exceeds limit.',413);

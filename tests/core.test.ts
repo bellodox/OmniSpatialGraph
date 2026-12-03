@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SQLiteGraphPort,type SqlDriver } from '../src/storage.ts';
+import { SQLiteGraphPort,type SqlDriver } from '../packages/storage-cloudflare/src/index.ts';
 import { execute,verifySnapshot } from '../src/service.ts';
 import { commit,verify,snapshot } from '../.generated/packages/core/src/graph.js';
 import { remember as upstreamRemember, history } from '../.generated/packages/core/src/memory.js';
@@ -10,7 +10,7 @@ import { sqliteDriver } from './sqlite-driver.mjs';
 const actor='agent:cloud:'+ 'a'.repeat(32);
 const other='agent:cloud:'+ 'b'.repeat(32);
 const base={expected_head:'ROOT',idempotency_key:'test-unique-001',task:'ROD database interface',decision:'Use interchangeable local and distributed name-value storage.',outcome:'Proposed interface documented.',topics:['rod-db'],tags:['storage'],entities:[]};
-function setup(){const driver=sqliteDriver();return {driver,store:new SQLiteGraphPort(driver as unknown as SqlDriver)};}
+function setup(){const driver=sqliteDriver();return {driver,store:new SQLiteGraphPort(driver as unknown as SqlDriver,true)};}
 // Deliberate dynamic cast for the REST envelope; tests assert exact fields.
 const call=async(store:SQLiteGraphPort,op:Parameters<typeof execute>[1],body:unknown,who=actor)=>await execute(store,op,body,who) as any;
 test('upstream memory engine operates unchanged on SQLite GraphPort',async()=>{

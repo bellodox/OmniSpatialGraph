@@ -112,8 +112,10 @@ export async function openStore(directory: string, create = false): Promise<Grap
       return out;
     },
     async rowsOfKind(kind) {
-      if (!/^[a-z][a-z0-9_]{0,31}$/.test(kind)) throw new OsgError('INVALID_SCHEMA', 'Invalid kind');
-      return convert(await table.query().where(`row_type = 'elem' AND kind = '${kind}'`).toArrow());
+      if (typeof kind !== 'string' || !kind) throw new OsgError('INVALID_SCHEMA', 'Invalid kind');
+      if (/^[a-z][a-z0-9_]{0,31}$/.test(kind)) return convert(await table.query().where(`row_type = 'elem' AND kind = '${kind}'`).toArrow());
+      // The core permits any nonempty kind. Do not interpolate arbitrary SQL literals.
+      return convert(await table.query().where("row_type = 'elem'").toArrow()).filter(row => row.kind === kind);
     },
     async rowsOfElement(elementId) {
       return convert(await table.query().where(`row_type = 'elem' AND element_id = '${elementId.replace(/'/g, "''")}'`).toArrow());

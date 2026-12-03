@@ -39,11 +39,16 @@ function hasBase58PrivateKey(text:string):boolean{
   return false;
 }
 const words=new Set(wordlist);
-// Twelve or more consecutive BIP39 words, the shortest valid recovery phrase length.
+// Twelve or more BIP39 words in a row, the shortest recovery phrase length. Enumeration
+// markers ("1.", "2)", "#3") and list punctuation between words are skipped, so numbered
+// and comma-separated phrases are caught. No checksum is required: a partial or mistyped
+// phrase is still sensitive, and ordinary prose rarely has 12 consecutive wordlist words.
 function hasMnemonic(text:string):boolean{
   let run=0;
-  for(const token of text.toLowerCase().match(/[a-z]+|[^a-z\s,;:.]+/g)??[]){
-    if(words.has(token)){if(++run>=12)return true;}else run=0;
+  for(const token of text.toLowerCase().match(/[a-z]+|\d+[.)]?|#\d+|[^a-z\d\s]+/g)??[]){
+    if(words.has(token)){if(++run>=12)return true;continue;}
+    if(/^(?:\d+[.)]?|#\d+|[,;\-]+)$/.test(token)&&run>0)continue;
+    run=0;
   }
   return false;
 }
@@ -57,8 +62,14 @@ const SPECIFIC:RegExp[]=[
   /\b(?:private[ _-]?key|privkey|secret[ _-]?key|seed|wif)\b[^\n]{0,24}?\b[0-9a-f]{64}\b/i
 ];
 const CONTEXT=new RegExp(`\\b${KEYWORD}\\b[^\\n]{0,24}?(?<![A-Za-z0-9_\\-+/=])([A-Za-z0-9_\\-+/=]{24,})(?![A-Za-z0-9_\\-+/=])`,'gi');
+// A credential-like value has letters and digits and at least one 16+ character stretch
+// without separators. Ordinary identifiers built from short words and version suffixes
+// (2024_create_users_table_v2, rate_limit_per_minute_v2) are not refused.
 function hasContextToken(text:string):boolean{
-  for(const m of text.matchAll(CONTEXT))if(/[A-Za-z]/.test(m[1])&&/[0-9]/.test(m[1]))return true;
+  for(const m of text.matchAll(CONTEXT)){
+    const value=m[1];
+    if(/[A-Za-z]/.test(value)&&/[0-9]/.test(value)&&value.split(/[_\-./]+/).some(part=>part.length>=16))return true;
+  }
   return false;
 }
 export function containsSecret(text:string):boolean{

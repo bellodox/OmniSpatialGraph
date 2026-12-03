@@ -1,8 +1,35 @@
 # Changelog
 
-Notable changes, not a test transcript. The current cloud-branch root manifest declares private **osg-cloud 0.1.5**; earlier entries describe the local **0.1.0-prototype.0** prototype. No release or formal G0–G6 acceptance is claimed. Current cloud evidence lives in [validation](docs/VALIDATION.md#current-checkout-analysis--2026-12-02); historical local proof and review boundaries remain in the [prototype handoff](docs/public-prototype.md).
+Notable changes, not a test transcript. The current cloud-branch root manifest declares private **osg-cloud 0.1.10**; earlier entries describe the local **0.1.0-prototype.0** prototype. No release or formal G0–G6 acceptance is claimed. Current cloud evidence lives in [validation](docs/VALIDATION.md#current-checkout-analysis--2026-12-02); historical local proof and review boundaries remain in the [prototype handoff](docs/public-prototype.md).
 
 ## [Unreleased]
+
+### OSG Cloud 0.1.10 — 2026-12-02
+
+- Restore the v0.1.7 opt-in candidate mode in the canonical retrieval module, with one successor-resolution pass and one final global packing budget. Add exact positive lexical-match counts before the unchanged seed cap and propagate truncation metadata.
+- Preserve v0.1.9 verified caching; isolate returned head-view maps, capture immutable publication batches before await, invalidate on failures and missing/stale HEAD, and verify provisioning before readiness.
+- Align custom-kind lookups across both storage adapters; permit non-memory tag objects and guard retrieval tag parsing. Keep graph schema, hashes and GraphPort unchanged.
+- Retain the supplied lockfile dependency graph, add private compiled adapter/core exports and a local release gate. Repair source-archive/shallow staging tests while retaining explicit Git ancestry checks.
+- Add matching custom-domain route, canonical MCP host validation and tool-level insufficient-scope challenge. See [current audit](docs/AUDIT-v0.1.10.md) for scope exception and test limitations.
+
+### OSG Cloud 0.1.9 — 2026-12-02
+
+- Performance: the verified store keeps rows deeply frozen and shares them instead of deep-copying the graph on every read and every publish, inserts new rows into its indexes incrementally, and maintains the current head state across writes instead of rebuilding it. Measured on Node 22 at 1,000 memories (about 3,000 rows): write 19.8 ms to 2.5 ms, recall 27.8 ms to 20.6 ms. The rest of recall is the pinned core rebuilding and tokenizing state per query.
+- Cache safety: a caller that tries to change a cached row now gets a TypeError instead of an isolated copy; rows written by publish are copied once so the caller's nested values are neither frozen nor shared.
+- Credential filter: numbered recovery phrases ("1. word 2. word ...") are refused (they were accepted); ordinary identifiers after "seed" or "token" (`2024_create_users_table_v2`) are no longer refused, because a context token now needs a 16+ character stretch without separators.
+- OAuth: metadata advertises only `osg:read osg:write`; the 401 challenge asks for both; an OAuth `osg:admin` is ignored unless `AUTH_OAUTH_ADMIN="true"`; `osg_create_domain` is hidden from principals without admin; the token lifetime limit is configurable (`AUTH_MAX_TOKEN_SECONDS`, 300 to 86400, default 3600); each rejected token logs a failure category for `wrangler tail`.
+- `workers_dev` is off, so the Worker is served only on its custom domain.
+- Fixed a timing-dependent federated deadline test. Added tests for the maintained head view, cache immutability, the OAuth scope rules, the configurable lifetime and the credential-filter cases above.
+- Corrected the deployment notes: Durable Objects have a 30-second CPU budget per request, so the Free plan's 10 ms Worker limit does not apply to graph work.
+
+### OSG Cloud 0.1.8 — 2026-12-02
+
+- Recall now reports `possiblyTruncated` (per domain and overall) and `seedLimit`. The pinned core keeps only the 24 best keyword matches and does not say how many matched, so a full set of 24 seeds, or a nearly full internal budget, means more matches may exist; `omittedCandidates` still counts only items dropped by budget packing. `complete` still only means every selected domain answered. The 24-match cap and its tie order are unchanged core behaviour.
+- The SQLite storage adapter is now a separate private package, `packages/storage-cloudflare`, imported by relative path (no npm workspace). It has its own error type mapped to HTTP statuses in `src/errors.ts`, a minimal structural driver for Durable Object storage, stricter row validation (extent frame identity, ordered bounds, `code:file:` line bounds, non-empty kind, no `null` props) and `create` defaults to false, so ordinary access never initializes a graph. Limits stay 20,000 rows and 12 MiB.
+- Request cancellation now reaches the domain and registry calls and the per-domain deadlines. Federated recall validates every returned item strictly (provenance, reason, citation, snippet, untrusted wrappers, size, duplicates) before packing.
+- An identical retry of `create_domain` for a ready domain now re-verifies its graph read-only and never initializes it again.
+- `export` through the REST client keeps the exported domain name. Write tools are annotated `destructiveHint: false` (they only append). The unused `@modelcontextprotocol/client` dependency was removed.
+- Not changed: the pinned core, the credential filter, topic shards, the verified cache, `osg_supersede` and its `osg:write` scope.
 
 ### Cloud branch working tree — 2026-12-02
 

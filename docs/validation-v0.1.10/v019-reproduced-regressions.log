@@ -1,0 +1,8 @@
+(node:3210) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+REPRODUCED: local packing discarded a-small; it would fit global result.
+REPRODUCED: 8/12 successors returned; 4 omitted despite remaining output budget.
+REPRODUCED: caller can clear cached head state through view().
+REPRODUCED: caller mutation after durable publish changes cached but not durable payload.
+REPRODUCED: custom kind accepted at publication, rejected at indexed read.
+(node:3210) ExperimentalWarning: SQLite is an experimental feature and might change at any time

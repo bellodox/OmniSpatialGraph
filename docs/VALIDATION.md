@@ -1,5 +1,9 @@
 # Validation and handoff
 
+## Current v0.1.10 source archive
+
+The [v0.1.10 corrective audit](AUDIT-v0.1.10.md) and its validation logs supersede the earlier current-checkout assessments below. Those records are retained as historical attributed evidence, not proof for this changed source tree. No remote deployment, Git commit or formal gate acceptance is claimed.
+
 ## Current checkout analysis — 2026-12-02
 
 This is the designated current handoff for parent final reviews. The current bounded CI repair is recorded below. The earlier repair handoff against **1151d9812917f974313718a9832b5726d7905305** is historical: those repairs are now committed in **52a8b30c0ad30f54a093c2a0e4dccfadbb7da372**. The earlier analysis against **5b5b24717f949c415bb1b6c8dbf58372731d1629** correctly recorded broken staging at that time, not the current verdict. Read-only OSG context reports graph branch **main** and an episode anchored to the earlier cloud revision; it does not establish current source freshness. No OSG writes were performed by this documentation task; parent owns final persistence.
@@ -37,10 +41,10 @@ The following changes, reviews and documentation checks describe the earlier rep
 
 #### Verified changes
 
-- Root [package metadata](../package.json) declares private OSG Cloud 0.1.5 and Node 24, not the original publishable CLI package. The explicit [legacy compiler boundary](../tsconfig.legacy.json) includes CLI/indexing and refuses emission on errors. Development dependencies restore LanceDB 0.40.0, Arrow 18.1.0, ignore 7.0.12, Tree-sitter runtime 0.3.1 and grammars 0.1.13; optional Transformers is 4.3.1 with scoped Sharp 0.35.5. These native dependencies are not Worker runtime imports.
+- Root [package metadata](../package.json) declares private OSG Cloud 0.1.9 and Node 24, not the original publishable CLI package. The explicit [legacy compiler boundary](../tsconfig.legacy.json) includes CLI/indexing and refuses emission on errors. Development dependencies restore LanceDB 0.40.0, Arrow 18.1.0, ignore 7.0.12, Tree-sitter runtime 0.3.1 and grammars 0.1.13; optional Transformers is 4.3.1 with scoped Sharp 0.35.5. These native dependencies are not Worker runtime imports.
 - Shared [source-root resolution](../scripts/source-layout.mjs) supports root/nested layouts for [core staging](../scripts/stage-core.mjs) and [offline export](../scripts/export-lance.mjs). Pinned ancestor, unchanged-core and staged-byte SHA-256 checks remain; no unverified-base bypass is needed. The scoped Miniflare override selects ws 8.23.0 for GHSA-37g9-w4hg-h9qr.
 - The [Worker](../src/index.ts) exposes nine MCP tools and REST operations, with one SQLite graph object per named domain and a separate registry. Creation is admin-scoped; ordinary operations require readiness. OAuth is required for MCP; the separately scoped machine token is REST-only. Remote import is disabled.
-- The [SQLite adapter](../src/storage.ts) implements immutable rows and transactional HEAD compare-and-swap. Limits are 20,000 rows and 12 MiB per graph. [Federated recall](../src/federated.ts) uses fanout four, a shared 15-second deadline, explicit per-domain errors and one global item budget; it is not an atomic global snapshot.
+- The [SQLite adapter](../packages/storage-cloudflare/src/index.ts) (a separate package, not an npm workspace) implements immutable rows and transactional HEAD compare-and-swap. Limits are 20,000 rows and 12 MiB per graph. [Federated recall](../src/federated.ts) uses fanout four, a shared 15-second deadline, explicit per-domain errors and one global item budget; it is not an atomic global snapshot.
 - The [verified row cache](../src/verified-store.ts) owns deep copies and isolates returned rows/nested extents. Explicit verify/export reload storage; warm operations reuse verified rows. Rejected CAS and storage exceptions before/after durable commit invalidate it. Post-publish refresh failure invalidates it without reversing the successful durable publication. Subsequent verified access reloads SQLite. This is not per-write full re-verification or externally mutable storage safety; cloning adds work without a production performance guarantee.
 - Default storage coverage is SQLite. The explicit legacy path restores [LanceDB regressions](../tests/legacy-storage.test.mjs) and [cross-adapter parity](../tests/lance-parity.test.mjs), but does not execute the full retained upstream suite.
 
@@ -153,3 +157,12 @@ Historical v0.1.4 corrective coverage addressed eight-domain recall, UTF-8 packi
 ### v0.1.5 regression coverage
 
 `tests/hardening.test.ts` covers: detection of WIF (several networks), `xprv`, hex keys named as keys, BIP39 phrases, `nsec`, vendor and contextual tokens and invisible-character evasion, with public keys, addresses, hashes, IDs and prose allowed; refusal of a Nostr key and an `xprv` in `source_ref` before any write; SQLite read once across several writes and recalls, cache equal to storage, `verify` re-reading storage; tampering the cache cannot see detected by `verify`, then fail-closed; stale and failed publishes leaving cache equal to storage; 1,500 typical memories stored (the old ceiling was about 1,400); and 120 episodes on one topic spread over three shards with recall still reaching related episodes. Heuristic detection is not complete: a secret in an unrecognised format, or split with ordinary characters, is stored permanently.
+
+### v0.1.8 regression coverage
+
+`tests/hardening.test.ts` also covers the `possiblyTruncated` flag below and at the 24-seed cap, exact-entity recall never being flagged, the adapter refusing implicit initialization, storage-error to HTTP-status mapping and the stricter row validation. `tests/federated.test.mjs` adds the strict recall-item boundary, exact UTF-8 packing and outer-abort propagation. `tests/registry.test.mjs` covers the read-only recheck of a ready domain. `tests/client.test.mjs` covers the domain name on exported snapshots. `possiblyTruncated` is a lower-bound signal derived from seed items and internal budget use; it is not a count of missing matches.
+
+### v0.1.9 regression coverage
+
+`tests/hardening.test.ts` checks that the incrementally maintained head view equals a full core rebuild after 120 writes with supersessions, on the warm instance and on a cold one. `tests/verified-store.test.ts` checks that every read method returns immutable cached rows in fresh arrays and that publish does not freeze or share the caller's values. `tests/auth.test.ts` covers the OAuth admin rule, advertised scopes, the read-and-write challenge and the token lifetime bounds. The federated deadline test now tolerates a worker that starts after the deadline, which is correct behaviour.
+

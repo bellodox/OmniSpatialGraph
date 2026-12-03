@@ -1,0 +1,314 @@
+
+> osg-cloud@0.1.10 test:storage
+> node --experimental-strip-types --test tests/client.test.mjs tests/storage.test.mjs tests/http.test.mjs tests/recall.test.mjs tests/domains.test.mjs tests/registry.test.mjs tests/federated.test.mjs tests/read-snapshot.test.mjs
+
+TAP version 13
+# Subtest: regression A05: verified export preserves original domain and rows
+ok 1 - regression A05: verified export preserves original domain and rows
+  ---
+  duration_ms: 24.219313
+  type: 'test'
+  ...
+# (node:3736) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:3736) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# Subtest: domain selection is explicit and canonical; routing field is stripped
+ok 2 - domain selection is explicit and canonical; routing field is stripped
+  ---
+  duration_ms: 2.131582
+  type: 'test'
+  ...
+# Subtest: recall selector supports one, several or all, rejects duplicates and invalid names
+ok 3 - recall selector supports one, several or all, rejects duplicates and invalid names
+  ---
+  duration_ms: 2.449181
+  type: 'test'
+  ...
+# Subtest: every route reaches only its named binding and forwards no caller routing headers
+ok 4 - every route reaches only its named binding and forwards no caller routing headers
+  ---
+  duration_ms: 33.735335
+  type: 'test'
+  ...
+# Subtest: named routing selects isolated real SQLite graphs with independent provisioning, HEAD and rows
+ok 5 - named routing selects isolated real SQLite graphs with independent provisioning, HEAD and rows
+  ---
+  duration_ms: 14.370559
+  type: 'test'
+  ...
+# Subtest: registry boundary rejects duplicate, malformed and oversized catalogues before routing
+ok 6 - registry boundary rejects duplicate, malformed and oversized catalogues before routing
+  ---
+  duration_ms: 0.78288
+  type: 'test'
+  ...
+# (node:3737) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: all, selected and single query preserve domain/revision provenance, even duplicate IDs
+ok 7 - all, selected and single query preserve domain/revision provenance, even duplicate IDs
+  ---
+  duration_ms: 3.956804
+  type: 'test'
+  ...
+# Subtest: bounded concurrency, global UTF-8 item budget and stable round-robin local rank
+ok 8 - bounded concurrency, global UTF-8 item budget and stable round-robin local rank
+  ---
+  duration_ms: 11.451099
+  type: 'test'
+  ...
+# Subtest: unknown, pending, failed and successful domains are explicit; no unknown or pending dispatch
+ok 9 - unknown, pending, failed and successful domains are explicit; no unknown or pending dispatch
+  ---
+  duration_ms: 0.866456
+  type: 'test'
+  ...
+# Subtest: deadline aborts in-flight reads and prevents further graph calls
+ok 10 - deadline aborts in-flight reads and prevents further graph calls
+  ---
+  duration_ms: 33.581934
+  type: 'test'
+  ...
+# Subtest: historical commit only accepted for one named domain; valid-time passed unchanged
+ok 11 - historical commit only accepted for one named domain; valid-time passed unchanged
+  ---
+  duration_ms: 0.95491
+  type: 'test'
+  ...
+# Subtest: local response mismatch and malformed revision rejected; empty registry is explicit
+ok 12 - local response mismatch and malformed revision rejected; empty registry is explicit
+  ---
+  duration_ms: 2.668447
+  type: 'test'
+  ...
+# Subtest: regression F01: full candidate budget preserves sole matching memory across eight domains
+ok 13 - regression F01: full candidate budget preserves sole matching memory across eight domains
+  ---
+  duration_ms: 1.401793
+  type: 'test'
+  ...
+# Subtest: regression F01: local and final packing agree at exact UTF-8 budget boundary
+ok 14 - regression F01: local and final packing agree at exact UTF-8 budget boundary
+  ---
+  duration_ms: 0.296838
+  type: 'test'
+  ...
+# Subtest: regression A11: strict boundary rejects malformed provenance, reason, data, duplicates and oversized items
+ok 15 - regression A11: strict boundary rejects malformed provenance, reason, data, duplicates and oversized items
+  ---
+  duration_ms: 0.800977
+  type: 'test'
+  ...
+# Subtest: regression A10: outer abort prevents further fanout and propagates to active reads
+ok 16 - regression A10: outer abort prevents further fanout and propagates to active reads
+  ---
+  duration_ms: 6.227937
+  type: 'test'
+  ...
+# Subtest: recall that may have hit the core seed cap is reported as possiblyTruncated
+ok 17 - recall that may have hit the core seed cap is reported as possiblyTruncated
+  ---
+  duration_ms: 0.632974
+  type: 'test'
+  ...
+# Subtest: regression A01: intermediate response can exceed global budget; smaller candidate survives final packing
+ok 18 - regression A01: intermediate response can exceed global budget; smaller candidate survives final packing
+  ---
+  duration_ms: 1.213759
+  type: 'test'
+  ...
+# Subtest: regression: truncation metadata survives aggregation, including 20,000-row graph bounds
+ok 19 - regression: truncation metadata survives aggregation, including 20,000-row graph bounds
+  ---
+  duration_ms: 0.51133
+  type: 'test'
+  ...
+# (node:3768) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: strict scope separation: write is not read or admin
+ok 20 - strict scope separation: write is not read or admin
+  ---
+  duration_ms: 6.417582
+  type: 'test'
+  ...
+# Subtest: bounded stream and declared length rejected
+ok 21 - bounded stream and declared length rejected
+  ---
+  duration_ms: 41.72714
+  type: 'test'
+  ...
+# Subtest: invalid JSON, invalid content type and compressed bodies rejected
+ok 22 - invalid JSON, invalid content type and compressed bodies rejected
+  ---
+  duration_ms: 1.739862
+  type: 'test'
+  ...
+# Subtest: responses never opt into caching
+ok 23 - responses never opt into caching
+  ---
+  duration_ms: 0.84952
+  type: 'test'
+  ...
+# Subtest: unfinished body times out even if producer cancellation never resolves
+ok 24 - unfinished body times out even if producer cancellation never resolves
+  ---
+  duration_ms: 32.728097
+  type: 'test'
+  ...
+# Subtest: cancelled request releases an unfinished body
+ok 25 - cancelled request releases an unfinished body
+  ---
+  duration_ms: 1.576386
+  type: 'test'
+  ...
+# Subtest: unknown and inherited error codes map to controlled HTTP 500
+ok 26 - unknown and inherited error codes map to controlled HTTP 500
+  ---
+  duration_ms: 0.759044
+  type: 'test'
+  ...
+# (node:3775) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:3775) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# Subtest: regression F03/F08: one SQLite rows read and one validation for a pinned graph read
+ok 27 - regression F03/F08: one SQLite rows read and one validation for a pinned graph read
+  ---
+  duration_ms: 4.317337
+  type: 'test'
+  ...
+# Subtest: regression F03/F08: missing or duplicate HEAD and verifier failure fail closed
+ok 28 - regression F03/F08: missing or duplicate HEAD and verifier failure fail closed
+  ---
+  duration_ms: 0.322777
+  type: 'test'
+  ...
+# (node:3790) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: candidate transport budget is independent of the final output budget
+ok 29 - candidate transport budget is independent of the final output budget
+  ---
+  duration_ms: 1.536396
+  type: 'test'
+  ...
+# (node:3801) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:3801) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# Subtest: empty discovery is pure; reserve, create and retry are persistent and idempotent
+ok 30 - empty discovery is pure; reserve, create and retry are persistent and idempotent
+  ---
+  duration_ms: 9.363342
+  type: 'test'
+  ...
+# Subtest: concurrent identical creation and conflict do not overwrite reservation
+ok 31 - concurrent identical creation and conflict do not overwrite reservation
+  ---
+  duration_ms: 0.791182
+  type: 'test'
+  ...
+# Subtest: registry capacity includes pending records and retries remain permitted
+ok 32 - registry capacity includes pending records and retries remain permitted
+  ---
+  duration_ms: 1.643096
+  type: 'test'
+  ...
+# Subtest: catalogue read and domain creation have independent scopes
+ok 33 - catalogue read and domain creation have independent scopes
+  ---
+  duration_ms: 0.197818
+  type: 'test'
+  ...
+# Subtest: regression F02: ordinary direct and federated operations reject pending and unknown domains before binding lookup
+ok 34 - regression F02: ordinary direct and federated operations reject pending and unknown domains before binding lookup
+  ---
+  duration_ms: 45.366395
+  type: 'test'
+  ...
+# Subtest: a ready domain is rechecked read-only on identical retry and never reinitialized
+ok 35 - a ready domain is rechecked read-only on identical retry and never reinitialized
+  ---
+  duration_ms: 0.84965
+  type: 'test'
+  ...
+# (node:3802) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:3802) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# Subtest: new ROOT; repeated construction is safe; reads do not modify rows
+ok 36 - new ROOT; repeated construction is safe; reads do not modify rows
+  ---
+  duration_ms: 4.682848
+  type: 'test'
+  ...
+# Subtest: publish preserves complete rows, indexed lookups, extent, nulls and safe integers
+ok 37 - publish preserves complete rows, indexed lookups, extent, nulls and safe integers
+  ---
+  duration_ms: 3.972727
+  type: 'test'
+  ...
+# Subtest: stale head returns false without inserting orphan rows or changing metadata
+ok 38 - stale head returns false without inserting orphan rows or changing metadata
+  ---
+  duration_ms: 1.407261
+  type: 'test'
+  ...
+# Subtest: constraint failure after element insert rolls entire transaction back
+ok 39 - constraint failure after element insert rolls entire transaction back
+  ---
+  duration_ms: 2.054046
+  type: 'test'
+  ...
+# Subtest: concurrent stale proposals accept one winner
+ok 40 - concurrent stale proposals accept one winner
+  ---
+  duration_ms: 2.774652
+  type: 'test'
+  ...
+# Subtest: duplicate immutable keys, malformed batches, unknown format fail closed
+ok 41 - duplicate immutable keys, malformed batches, unknown format fail closed
+  ---
+  duration_ms: 1.029792
+  type: 'test'
+  ...
+# Subtest: persisted SQLite file survives close and reopen; import only on empty target
+ok 42 - persisted SQLite file survives close and reopen; import only on empty target
+  ---
+  duration_ms: 7.2254
+  type: 'test'
+  ...
+# Subtest: SQL injection-like input stays data; malformed stored index rejected
+ok 43 - SQL injection-like input stays data; malformed stored index rejected
+  ---
+  duration_ms: 1.228191
+  type: 'test'
+  ...
+# Subtest: bounds reject malformed shapes, unsafe numbers and oversized batches
+ok 44 - bounds reject malformed shapes, unsafe numbers and oversized batches
+  ---
+  duration_ms: 3.11139
+  type: 'test'
+  ...
+# Subtest: commit lookups chunk below SQLite bound-parameter limit
+ok 45 - commit lookups chunk below SQLite bound-parameter limit
+  ---
+  duration_ms: 2.232214
+  type: 'test'
+  ...
+# Subtest: read-only open never initializes an unprovisioned database
+ok 46 - read-only open never initializes an unprovisioned database
+  ---
+  duration_ms: 0.794737
+  type: 'test'
+  ...
+# Subtest: reject malformed valid-time interval, one-sided edge, invalid identity and tags
+ok 47 - reject malformed valid-time interval, one-sided edge, invalid identity and tags
+  ---
+  duration_ms: 0.435016
+  type: 'test'
+  ...
+1..47
+# tests 47
+# suites 0
+# pass 47
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 595.249073

@@ -1,0 +1,5 @@
+
+> osg-cloud@0.1.10 prepare:core
+> node scripts/stage-core.mjs
+
+Staged 7 source files from unknown; approved content verified (one retrieval derivative), ancestry: git-unavailable. No LanceDB/native code included.

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sha256 } from '@noble/hashes/sha2.js';
-import { SQLiteGraphPort,type SqlDriver,MAX_ROWS,MAX_GRAPH_BYTES } from '../src/storage.ts';
+import { SQLiteGraphPort,type SqlDriver,MAX_ROWS,MAX_GRAPH_BYTES } from '../packages/storage-cloudflare/src/index.ts';
 import { execute,verifySnapshot } from '../src/service.ts';
 import { VerifiedStore } from '../src/verified-store.ts';
 import { containsSecret } from '../src/secrets.ts';
@@ -10,7 +10,7 @@ import { TOPIC_SHARD_EDGES } from '../src/memory.ts';
 import { sqliteDriver } from './sqlite-driver.mjs';
 const actor='agent:cloud:'+'a'.repeat(32);
 const base={expected_head:'ROOT',idempotency_key:'hardening-key-001',task:'hardening task',decision:'A plain technical decision.',outcome:'Recorded.',topics:[] as string[],tags:[] as string[],entities:[] as string[]};
-function setup(){const driver=sqliteDriver();const port=new SQLiteGraphPort(driver as unknown as SqlDriver);return {driver,port,store:new VerifiedStore(port,verifySnapshot)};}
+function setup(){const driver=sqliteDriver();const port=new SQLiteGraphPort(driver as unknown as SqlDriver,true);return {driver,port,store:new VerifiedStore(port,verifySnapshot)};}
 const call=async(store:SQLiteGraphPort|VerifiedStore,op:Parameters<typeof execute>[1],body:unknown)=>await execute(store,op,body,actor) as any;
 
 // --- Secret detection -------------------------------------------------------------------
@@ -113,4 +113,68 @@ test('a busy topic spreads over shard nodes so every episode stays linked and re
   assert.ok(found.items.filter((i:any)=>i.kind==='episode').length>1,'episodes sharing the first shard must still be reached');
   assert.equal((await call(store,'verify',{})).valid,true);
  }finally{driver.close();}
+});
+
+// --- Truncation reporting, adapter defaults, error mapping --------------------------------
+import { CloudflareStorageError,checkedRow } from '../packages/storage-cloudflare/src/index.ts';
+import { fault } from '../src/errors.ts';
+import { CORE_SEED_LIMIT } from '../src/recall.ts';
+let seq=0;
+async function add(store:VerifiedStore,decision:string){
+  const status=await call(store,'status',{});
+  return call(store,'remember',{...base,expected_head:status.graphCommitId,idempotency_key:'trunc-key-'+String(seq++).padStart(6,'0'),decision});
+}
+test('recall reports possible truncation when the core seed cap is reached, and not below it',async()=>{
+  const {store}=setup();
+  for(let i=0;i<CORE_SEED_LIMIT-4;i++)await add(store,`zebrafoo alpha ${i}`);
+  const few=await call(store,'recall',{query:'zebrafoo',max_tokens:3000});
+  assert.equal(few.possiblyTruncated,false);assert.equal(few.seedLimit,CORE_SEED_LIMIT);
+  for(let i=0;i<CORE_SEED_LIMIT+8;i++)await add(store,`zebrafoo beta ${i}`);
+  const many=await call(store,'recall',{query:'zebrafoo',max_tokens:3000});
+  assert.equal(many.possiblyTruncated,true);
+  assert.ok(many.items.length>0);
+});
+test('a fitting single-entity recall is not flagged as truncated',async()=>{
+  const {store}=setup();const r=await add(store,'single entity decision');
+  const out=await call(store,'recall',{entity:r.episodeId,max_tokens:3000});
+  assert.equal(out.possiblyTruncated,false);
+});
+test('adapter never initializes implicitly and maps storage errors to HTTP statuses',()=>{
+  const driver=sqliteDriver() as unknown as SqlDriver;
+  assert.throws(()=>new SQLiteGraphPort(driver),(e:any)=>e instanceof CloudflareStorageError&&e.code==='NOT_INITIALIZED');
+  assert.deepEqual(fault(new CloudflareStorageError('NOT_INITIALIZED','x','conflict')).status,409);
+  assert.equal(fault(new CloudflareStorageError('CAPACITY','x','limit')).status,413);
+  assert.equal(fault(new CloudflareStorageError('STORE_CORRUPT','x','unavailable')).status,503);
+  assert.equal(fault(new CloudflareStorageError('INVALID_ROW','x','invalid')).status,400);
+  new SQLiteGraphPort(driver,true);new SQLiteGraphPort(driver);
+});
+test('row validation rejects malformed extents, empty kinds and null props',()=>{
+  const row={row_key:'agent:episode:x@c'+'a'.repeat(64),row_type:'elem',element_id:'agent:episode:x',kind:'episode',op:'assert',supersedes:null,status:'hypothesis',src:null,dst:null,predicate:null,valid_from:1,valid_to:null,observed_at:1,extent:null,props:'{}',source_hash:null,content_hash:'h',commit_id:'c'+'a'.repeat(64),branch:null,parents:null,delta_hash:null,actor:null,generation:null,committed_at:null,source_git_revision:null,head:null};
+  assert.doesNotThrow(()=>checkedRow(row));
+  const ext=(x:object)=>({frame_id:'code:file:a',t:null,q:null,ext_min:[1],ext_max:[2],...x});
+  for(const bad of [{...row,kind:''},{...row,props:'null'},{...row,extent:ext({ext_min:[5],ext_max:[2]})},{...row,extent:ext({ext_min:[0],ext_max:[2]})},{...row,extent:ext({ext_max:null})},{...row,extent:ext({frame_id:'BAD'})}])
+    assert.throws(()=>checkedRow(bad),{code:'INVALID_ROW'});
+});
+
+// --- Maintained head view ------------------------------------------------------------------
+import { snapshot } from '../.generated/packages/core/src/graph.js';
+import { headView } from '../.generated/packages/core/src/state.js';
+test('the incrementally maintained head view equals a full rebuild after writes and supersessions',async()=>{
+  const {port,store}=setup();
+  const ids:string[]=[];
+  for(let i=0;i<120;i++){
+    const status=await call(store,'status',{});
+    const supersede=i%7===6&&ids.length?[ids.shift()!]:undefined;
+    const r=await call(store,supersede?'supersede':'remember',{...base,expected_head:status.graphCommitId,idempotency_key:'view-key-'+String(i).padStart(6,'0'),decision:`view check ${i}`,topics:['t'+(i%3)],...(supersede?{supersedes:supersede}:{})});
+    ids.push(r.episodeId);
+  }
+  const maintained=await store.view();
+  const rebuilt=await headView(port);
+  assert.equal(maintained.head,rebuilt.head);
+  assert.deepEqual([...maintained.state.keys()].sort(),[...rebuilt.state.keys()].sort());
+  for(const [id,row] of rebuilt.state)assert.deepEqual({...maintained.state.get(id)},{...row});
+  assert.deepEqual([...maintained.commits.keys()].sort(),[...rebuilt.commits.keys()].sort());
+  assert.equal(snapshot(await port.rows(),rebuilt.head).state.size,maintained.state.size);
+  // A cold instance over the same storage agrees too.
+  const cold=new VerifiedStore(port,verifySnapshot);assert.equal((await cold.view()).state.size,maintained.state.size);
 });

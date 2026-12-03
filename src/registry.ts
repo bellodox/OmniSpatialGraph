@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { SqlDriver } from './storage.ts';
+import type { SqlDriver } from '../packages/storage-cloudflare/src/index.ts';
 import { CloudError } from './errors.ts';
 import { MAX_DOMAINS,requireDomain,type DomainRecord } from './domains.ts';
 // Metadata only. Reservations and readiness updates are separate SQLite transactions;
@@ -24,9 +24,9 @@ export class DomainRegistry {
       return entry;
     });
   }
-  async create(name:string,description:string,initialize:(name:string)=>Promise<void>):Promise<DomainRecord>{
+  async create(name:string,description:string,initialize:(name:string)=>Promise<void>,checkReady:(name:string)=>Promise<void>):Promise<DomainRecord>{
     const entry=this.reserve(name,description);
-    if(entry.state==='ready')return entry;
+    if(entry.state==='ready'){await checkReady(name);return entry;}
     // Concurrent identical creates can both call init. Graph init is serialized and
     // idempotent; if either succeeds the same reservation can transition to ready.
     await initialize(name);

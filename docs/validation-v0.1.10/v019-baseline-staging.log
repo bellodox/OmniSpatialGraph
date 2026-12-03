@@ -1,0 +1,480 @@
+TAP version 13
+# Subtest: source resolver rejects missing boundaries and prefers the nearest retained source root
+ok 1 - source resolver rejects missing boundaries and prefers the nearest retained source root
+  ---
+  duration_ms: 11.345733
+  type: 'test'
+  ...
+# Subtest: root staging verifies pinned provenance and stages exact source bytes
+not ok 2 - root staging verifies pinned provenance and stages exact source bytes
+  ---
+  duration_ms: 65.929309
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:26:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:30:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: nested cloud staging preserves provenance and rejects modified core
+not ok 3 - nested cloud staging preserves provenance and rejects modified core
+  ---
+  duration_ms: 6.537385
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:38:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git clone --shared --no-checkout /mnt/data/audit019/OSG-Cloud-v0.1.9 /tmp/osg-stage-8JJHQB
+    fatal: repository '/mnt/data/audit019/OSG-Cloud-v0.1.9' does not exist
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:41:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# fatal: not a git repository (or any of the parent directories): .git
+# Subtest: approved hash manifest is derived from the exact seven pinned Git blobs
+not ok 4 - approved hash manifest is derived from the exact seven pinned Git blobs
+  ---
+  duration_ms: 7.29395
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:84:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git show d4ba8db2150afdb4b11382c9862e0a59305b374d:packages/contracts/src/index.ts
+    fatal: not a git repository (or any of the parent directories): .git
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:89:17)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: depth-one committed CI checkout builds offline without the baseline object
+not ok 5 - depth-one committed CI checkout builds offline without the baseline object
+  ---
+  duration_ms: 4.915229
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:95:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git clone --no-local --depth=1 --no-tags /mnt/data/audit019/OSG-Cloud-v0.1.9 /tmp/osg-stage-ci-8IzLYn
+    fatal: repository '/mnt/data/audit019/OSG-Cloud-v0.1.9' does not exist
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:70:7)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:96:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: shallow ancestry remains explicitly unverified even when baseline objects are available
+not ok 6 - shallow ancestry remains explicitly unverified even when baseline objects are available
+  ---
+  duration_ms: 3.555149
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:108:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git clone --no-local --depth=1 --no-tags /mnt/data/audit019/OSG-Cloud-v0.1.9 /tmp/osg-stage-ci-3cSbkr
+    fatal: repository '/mnt/data/audit019/OSG-Cloud-v0.1.9' does not exist
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:70:7)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:109:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# fatal: not a git repository (or any of the parent directories): .git
+# Subtest: archive checkout supports absent Git only with exact pinned content
+not ok 7 - archive checkout supports absent Git only with exact pinned content
+  ---
+  duration_ms: 4.810822
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:120:38'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git show d4ba8db2150afdb4b11382c9862e0a59305b374d:packages/contracts/src/index.ts
+    fatal: not a git repository (or any of the parent directories): .git
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:66:37)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:121:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: full checkout supports absent Git only with exact pinned content
+not ok 8 - full checkout supports absent Git only with exact pinned content
+  ---
+  duration_ms: 4.96276
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:120:38'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git clone --shared --no-checkout /mnt/data/audit019/OSG-Cloud-v0.1.9 /tmp/osg-stage-ci-IPbZTO
+    fatal: repository '/mnt/data/audit019/OSG-Cloud-v0.1.9' does not exist
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:70:7)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:121:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# fatal: not a git repository (or any of the parent directories): .git
+# Subtest: source archive with Git installed reports no checkout rather than claiming ancestry
+not ok 9 - source archive with Git installed reports no checkout rather than claiming ancestry
+  ---
+  duration_ms: 5.853454
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:132:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git show d4ba8db2150afdb4b11382c9862e0a59305b374d:packages/contracts/src/index.ts
+    fatal: not a git repository (or any of the parent directories): .git
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:66:37)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:133:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Git exit 128 for dubious ownership fails closed and preserves all staged bytes
+not ok 10 - Git exit 128 for dubious ownership fails closed and preserves all staged bytes
+  ---
+  duration_ms: 4.918714
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:140:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git clone --shared --no-checkout /mnt/data/audit019/OSG-Cloud-v0.1.9 /tmp/osg-stage-ci-OX14OL
+    fatal: repository '/mnt/data/audit019/OSG-Cloud-v0.1.9' does not exist
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:70:7)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:141:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: nested shadow packages cannot hide modified real root core from verification
+not ok 11 - nested shadow packages cannot hide modified real root core from verification
+  ---
+  duration_ms: 3.259753
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:161:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git clone --shared --no-checkout /mnt/data/audit019/OSG-Cloud-v0.1.9 /tmp/osg-stage-ci-XezQv4
+    fatal: repository '/mnt/data/audit019/OSG-Cloud-v0.1.9' does not exist
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:70:7)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:162:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: changed pinned contracts/src/index.ts fails closed and preserves all staged output
+not ok 12 - changed pinned contracts/src/index.ts fails closed and preserves all staged output
+  ---
+  duration_ms: 3.008124
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:173:31'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git clone --shared --no-checkout /mnt/data/audit019/OSG-Cloud-v0.1.9 /tmp/osg-stage-ci-B4jyrp
+    fatal: repository '/mnt/data/audit019/OSG-Cloud-v0.1.9' does not exist
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:70:7)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:174:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: changed pinned core/src/hash.ts fails closed and preserves all staged output
+not ok 13 - changed pinned core/src/hash.ts fails closed and preserves all staged output
+  ---
+  duration_ms: 3.112031
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:173:31'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git clone --shared --no-checkout /mnt/data/audit019/OSG-Cloud-v0.1.9 /tmp/osg-stage-ci-ZzY6TB
+    fatal: repository '/mnt/data/audit019/OSG-Cloud-v0.1.9' does not exist
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:70:7)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:174:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: changed pinned core/src/graph.ts fails closed and preserves all staged output
+not ok 14 - changed pinned core/src/graph.ts fails closed and preserves all staged output
+  ---
+  duration_ms: 2.990057
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:173:31'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git clone --shared --no-checkout /mnt/data/audit019/OSG-Cloud-v0.1.9 /tmp/osg-stage-ci-1EiSkm
+    fatal: repository '/mnt/data/audit019/OSG-Cloud-v0.1.9' does not exist
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:70:7)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:174:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: changed pinned core/src/state.ts fails closed and preserves all staged output
+not ok 15 - changed pinned core/src/state.ts fails closed and preserves all staged output
+  ---
+  duration_ms: 3.638144
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:173:31'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git clone --shared --no-checkout /mnt/data/audit019/OSG-Cloud-v0.1.9 /tmp/osg-stage-ci-AKJAxm
+    fatal: repository '/mnt/data/audit019/OSG-Cloud-v0.1.9' does not exist
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:70:7)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:174:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: changed pinned core/src/memory.ts fails closed and preserves all staged output
+not ok 16 - changed pinned core/src/memory.ts fails closed and preserves all staged output
+  ---
+  duration_ms: 3.36356
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:173:31'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git clone --shared --no-checkout /mnt/data/audit019/OSG-Cloud-v0.1.9 /tmp/osg-stage-ci-HuKwAe
+    fatal: repository '/mnt/data/audit019/OSG-Cloud-v0.1.9' does not exist
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:70:7)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:174:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: changed pinned core/src/embedding.ts fails closed and preserves all staged output
+not ok 17 - changed pinned core/src/embedding.ts fails closed and preserves all staged output
+  ---
+  duration_ms: 4.268724
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:173:31'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git clone --shared --no-checkout /mnt/data/audit019/OSG-Cloud-v0.1.9 /tmp/osg-stage-ci-LunUBG
+    fatal: repository '/mnt/data/audit019/OSG-Cloud-v0.1.9' does not exist
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:70:7)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:174:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: changed pinned core/src/retrieval.ts fails closed and preserves all staged output
+not ok 18 - changed pinned core/src/retrieval.ts fails closed and preserves all staged output
+  ---
+  duration_ms: 6.862975
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:173:31'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git clone --shared --no-checkout /mnt/data/audit019/OSG-Cloud-v0.1.9 /tmp/osg-stage-ci-y6gde6
+    fatal: repository '/mnt/data/audit019/OSG-Cloud-v0.1.9' does not exist
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:70:7)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:174:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: missing core fails closed without replacing any staged bytes
+not ok 19 - missing core fails closed without replacing any staged bytes
+  ---
+  duration_ms: 2.952381
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:184:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git clone --shared --no-checkout /mnt/data/audit019/OSG-Cloud-v0.1.9 /tmp/osg-stage-ci-wswjk7
+    fatal: repository '/mnt/data/audit019/OSG-Cloud-v0.1.9' does not exist
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:70:7)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:185:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# fatal: not a git repository (or any of the parent directories): .git
+# Subtest: only exact LF or exact CRLF checkout forms are accepted and staged as pinned LF
+not ok 20 - only exact LF or exact CRLF checkout forms are accepted and staged as pinned LF
+  ---
+  duration_ms: 4.07361
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:193:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git show d4ba8db2150afdb4b11382c9862e0a59305b374d:packages/contracts/src/index.ts
+    fatal: not a git repository (or any of the parent directories): .git
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:66:37)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:194:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: non-shallow checkout with missing baseline fails rather than falling back to content-only
+not ok 21 - non-shallow checkout with missing baseline fails rather than falling back to content-only
+  ---
+  duration_ms: 2.749724
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:209:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git clone --no-local --depth=1 --no-tags /mnt/data/audit019/OSG-Cloud-v0.1.9 /tmp/osg-stage-ci-h426GZ
+    fatal: repository '/mnt/data/audit019/OSG-Cloud-v0.1.9' does not exist
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:70:7)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:210:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: available full history still rejects a non-descendant even with matching pinned files
+not ok 22 - available full history still rejects a non-descendant even with matching pinned files
+  ---
+  duration_ms: 2.787071
+  type: 'test'
+  location: '/mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:219:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: git clone --shared --no-checkout /mnt/data/audit019/OSG-Cloud-v0.1.9 /tmp/osg-stage-ci-G8eX2K
+    fatal: repository '/mnt/data/audit019/OSG-Cloud-v0.1.9' does not exist
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:882:11)
+    execFileSync (node:child_process:918:15)
+    stagingFixture (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:70:7)
+    async TestContext.<anonymous> (file:///mnt/data/audit019/OSG-Cloud-v0.1.9/tests/staging.test.mjs:220:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 1
+# fail 21
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 240.103265

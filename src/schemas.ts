@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import type { GraphOperation } from './http.ts';
 import { DOMAIN_PATTERN } from './domains.ts';
-import { MAX_ROWS } from './storage.ts';
+import { MAX_ROWS } from '../packages/storage-cloudflare/src/index.ts';
 const exactHead=z.string().regex(/^(ROOT|c[0-9a-f]{64})$/);
 const commitSelector=z.string().regex(/^(ROOT|c[0-9a-f]{11,64})$/);
 const entity=z.string().min(1).max(512);

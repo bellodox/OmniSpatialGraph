@@ -24,7 +24,7 @@ export async function call(op,body={}){
  }
 
  const r=await fetch(new URL(`/api/v1/${op}`,url),{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(60000)});
- const result=await r.json();if(op==='recall'&&result.result?.groups&&result.ok===false)return result.result;if(!r.ok||result.ok!==true)throw Error(`${r.status} ${result?.error?.code??'FAIL'}: ${result?.error?.message??'Operation failed.'}`);if(!catalogue&&op!=='recall'&&result.domain!==domain)throw Error('Response domain mismatch.');return result.result;
+ const result=await r.json();if(op==='recall'&&result.result?.groups&&result.ok===false)return result.result;if(!r.ok||result.ok!==true)throw Error(`${r.status} ${result?.error?.code??'FAIL'}: ${result?.error?.message??'Operation failed.'}`);if(!catalogue&&op!=='recall'&&result.domain!==domain)throw Error('Response domain mismatch.');return op==='export'?{...result.result,domain:result.domain}:result.result;
 }
 async function main(){
  const [op,file]=process.argv.slice(2);if(!op||op==='--help'){console.log('Usage: node client/osg-cloud.mjs <operation> [args.json | -]\nSet OSG_CLOUD_URL and OSG_CLOUD_TOKEN. Use domains/create_domain for catalogue operations. Set OSG_CLOUD_DOMAIN or include domain in JSON for graph operations; recall accepts domains (array or *). Writes require explicit JSON.');return;}

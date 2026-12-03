@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SignJWT,generateKeyPair,exportJWK,createLocalJWKSet } from 'jose';
-import { authenticate,protectedMetadata,validateOrigin,authChallenge,type AuthEnv } from '../src/auth.ts';
+import { authenticate,protectedMetadata,validateOrigin,authChallenge,maxTokenSeconds,type AuthEnv } from '../src/auth.ts';
 const env:AuthEnv={RESOURCE_URL:'https://memory.example.com/mcp',AUTH_ISSUER:'https://id.example.com/',AUTH_JWKS_URL:'https://id.example.com/jwks',OWNER_SUB:'owner-id',OSG_API_TOKEN:'x'.repeat(48),API_TOKEN_SCOPES:'osg:read osg:admin'};
 const req=(token:string,origin?:string)=>new Request(env.RESOURCE_URL,{headers:{authorization:`Bearer ${token}`,...(origin?{origin}:{})}});
 test('OAuth metadata and challenge use canonical HTTPS resource; origin is restricted',()=>{
@@ -17,4 +17,22 @@ test('verified signed tokens, wrong subject, wrong audience/issuer, expiry and m
  for(const o of [{sub:'intruder'},{aud:'https://wrong.example.com/mcp'},{iss:'https://evil.example.com/'},{expiration:'-2m'},{scope:''},{scope:'openid'},{typ:'JWT'},{noJti:true},{client:''},{age:7200},{expiration:'2h'}])await assert.rejects(authenticate(req(await token(o)),env,false,keys),{code:'UNAUTHORIZED'});
  await assert.rejects(authenticate(req('invalid-token'),env,false,keys),{code:'UNAUTHORIZED'});
  const machine=await authenticate(req(env.OSG_API_TOKEN!),env,true,keys);assert.equal(machine.mode,'machine');assert.equal(machine.scopes.has('osg:admin'),true);assert.equal(machine.scopes.has('osg:write'),false);await assert.rejects(authenticate(req(env.OSG_API_TOKEN!),env,false,keys),{code:'UNAUTHORIZED'});
+});
+
+test('OAuth admin scope is ignored and not advertised unless enabled; challenge asks for read and write',async()=>{
+ const {privateKey,publicKey}=await generateKeyPair('ES256',{extractable:true});const jwk=await exportJWK(publicKey);const keys=createLocalJWKSet({keys:[{...jwk,kid:'k',alg:'ES256'}]});
+ const sign=(scope:string,lifetime=3600)=>{const now=Math.floor(Date.now()/1000);return new SignJWT({scope,client_id:'claude',jti:'j'}).setProtectedHeader({alg:'ES256',kid:'k',typ:'at+jwt'}).setSubject(env.OWNER_SUB!).setIssuer(env.AUTH_ISSUER).setAudience(env.RESOURCE_URL).setIssuedAt(now).setExpirationTime(now+lifetime).sign(privateKey);};
+ assert.deepEqual(protectedMetadata(env).scopes_supported,['osg:read','osg:write']);
+ assert.deepEqual(protectedMetadata({...env,AUTH_OAUTH_ADMIN:'true'}).scopes_supported,['osg:read','osg:write','osg:admin']);
+ const plain=await authenticate(req(await sign('osg:read osg:write osg:admin')),env,false,keys);assert.equal(plain.scopes.has('osg:admin'),false);assert.equal(plain.scopes.has('osg:write'),true);
+ const admin=await authenticate(req(await sign('osg:read osg:admin')),{...env,AUTH_OAUTH_ADMIN:'true'},false,keys);assert.equal(admin.scopes.has('osg:admin'),true);
+ await assert.rejects(authenticate(req(await sign('osg:admin')),env,false,keys),{code:'UNAUTHORIZED'});
+ assert.match(authChallenge(env),/scope="osg:read osg:write"/);assert.match(authChallenge(env,'osg:write',true),/scope="osg:write".*insufficient_scope/);
+});
+test('maximum token lifetime is configurable within bounds',async()=>{
+ const {privateKey,publicKey}=await generateKeyPair('ES256',{extractable:true});const jwk=await exportJWK(publicKey);const keys=createLocalJWKSet({keys:[{...jwk,kid:'k',alg:'ES256'}]});
+ const now=Math.floor(Date.now()/1000);const day=await new SignJWT({scope:'osg:read',client_id:'c',jti:'j'}).setProtectedHeader({alg:'ES256',kid:'k',typ:'at+jwt'}).setSubject(env.OWNER_SUB!).setIssuer(env.AUTH_ISSUER).setAudience(env.RESOURCE_URL).setIssuedAt(now).setExpirationTime(now+86400).sign(privateKey);
+ await assert.rejects(authenticate(req(day),env,false,keys),{code:'UNAUTHORIZED'});
+ assert.equal((await authenticate(req(day),{...env,AUTH_MAX_TOKEN_SECONDS:'86400'},false,keys)).mode,'oauth');
+ assert.equal(maxTokenSeconds(env),3600);for(const bad of ['60','90000','1h','-5'])assert.throws(()=>maxTokenSeconds({...env,AUTH_MAX_TOKEN_SECONDS:bad}),{code:'AUTH_CONFIG'});
 });

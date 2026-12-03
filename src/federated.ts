@@ -1,42 +1,77 @@
 // SPDX-License-Identifier: Apache-2.0
 import { CloudError,fault } from './errors.ts';
-import { requireDomain,requireReadyDomain,resolveSelection,type DomainRecord } from './domains.ts';
-import { byteLength,MAX_RESULT_BYTES } from './http.ts';
+import { requireDomain,requireReadyDomain,resolveSelection,checkedCatalogue,type DomainRecord } from './domains.ts';
+import { byteLength,MAX_RESULT_BYTES,requireActiveRequest } from './http.ts';
+import { MAX_CANDIDATE_BYTES,MAX_CANDIDATE_ITEMS,CORE_SEED_LIMIT } from './recall.ts';
+import { MAX_ROWS } from '../packages/storage-cloudflare/src/index.ts';
 export const FANOUT=4;
 export const RECALL_DEADLINE_MS=15_000;
 type Item=Record<string,unknown> & {elementId:string;provenance:Record<string,unknown>};
-type LocalRecall={graphCommitId:string;items:Item[];omittedCandidates:number;asOf?:unknown};
+type LocalRecall={graphCommitId:string;items:Item[];omittedCandidates:number;possiblyTruncated:boolean;lexicalMatches:number;lexicalSeedLimitReached:boolean;asOf?:unknown};
 type Failure={domain:string;status:'error';error:{code:string;message:string}};
-type Success={domain:string;status:'ok';graphCommitId:string;items:Item[];omittedCandidates:number;asOf?:unknown};
+type Success={domain:string;status:'ok';graphCommitId:string;items:Item[];omittedCandidates:number;possiblyTruncated:boolean;lexicalMatches:number;lexicalSeedLimitReached:boolean;asOf?:unknown};
 type Group=Success|Failure;
 export type RecallRequest={domains:string[]|'*';query?:string;entity?:string;max_tokens:number;at_commit?:string;at_time_micros?:number};
 export function readSelection(input:RecallRequest,catalog:DomainRecord[]){
   const selection=resolveSelection(input.domains);
   if(input.at_commit!==undefined&&(selection==='*'||selection.length!==1))throw new CloudError('INVALID_INPUT','at_commit requires exactly one explicitly selected domain.');
-  const byName=new Map(catalog.map(entry=>[requireDomain(entry.name),entry]));
+  const byName=new Map(checkedCatalogue(catalog).map(entry=>[requireDomain(entry.name),entry]));
   const names=selection==='*'?[...byName.keys()].sort():selection;
   return {names,byName};
 }
-export async function withDeadline<T>(ms:number,fn:(signal:AbortSignal)=>Promise<T>):Promise<T>{
+export async function withDeadline<T>(ms:number,fn:(signal:AbortSignal)=>Promise<T>,parent?:AbortSignal):Promise<T>{
+  requireActiveRequest(parent);
   const controller=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined;
-  try{return await Promise.race([Promise.resolve().then(()=>fn(controller.signal)),new Promise<never>((_,reject)=>{timer=setTimeout(()=>{reject(new CloudError('DOMAIN_TIMEOUT','Domain request deadline exceeded.',504));controller.abort();},ms);})]);}
-  finally{if(timer!==undefined)clearTimeout(timer);}
+  let onAbort:()=>void=()=>{};
+  const interrupted=new Promise<never>((_,reject)=>{
+    onAbort=()=>{reject(new CloudError('REQUEST_ABORTED','Request was cancelled.',408));controller.abort();};
+    timer=setTimeout(()=>{reject(new CloudError('DOMAIN_TIMEOUT','Domain request deadline exceeded.',504));controller.abort();},ms);
+    parent?.addEventListener('abort',onAbort,{once:true});
+    if(parent?.aborted)onAbort();
+  });
+  try{return await Promise.race([Promise.resolve().then(()=>{requireActiveRequest(controller.signal);return fn(controller.signal);}),interrupted]);}
+  finally{if(timer!==undefined)clearTimeout(timer);parent?.removeEventListener('abort',onAbort);}
 }
-export function checkedRecall(value:unknown,domain:string):LocalRecall{
-  if(!value||typeof value!=='object')throw new CloudError('BAD_DOMAIN_RESPONSE','Invalid domain recall response.',502);
-  const x=value as {ok?:unknown;domain?:unknown;result?:LocalRecall};const r=x.result;
-  if(x.ok!==true||x.domain!==domain||!r||typeof r.graphCommitId!=='string'||! /^(ROOT|c[0-9a-f]{64})$/.test(r.graphCommitId)||!Array.isArray(r.items)||!Number.isSafeInteger(r.omittedCandidates)||r.omittedCandidates<0||r.items.some(i=>!i||typeof i.elementId!=='string'||!i.provenance||typeof i.provenance!=='object'))throw new CloudError('BAD_DOMAIN_RESPONSE','Invalid domain recall response.',502);
-  return r;
+const object=(value:unknown):value is Record<string,unknown>=>!!value&&typeof value==='object'&&!Array.isArray(value);
+const text=(value:unknown):value is string=>typeof value==='string'&&value.length>0;
+const nullableText=(value:unknown)=>value===null||typeof value==='string';
+const commitId=(value:unknown)=>typeof value==='string'&&/^c[0-9a-f]{64}$/.test(value);
+const timestamp=(value:unknown)=>typeof value==='string'&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString()===value;
+const nonnegative=(value:unknown)=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=0;
+const untrustedObject=(value:unknown)=>object(value)&&value.untrusted===true&&object(value.value);
+function validItem(value:unknown):value is Item{
+  if(!object(value)||!text(value.elementId)||!text(value.kind)||!object(value.provenance)||!object(value.reason)||!untrustedObject(value.data))return false;
+  const p=value.provenance,r=value.reason;
+  if((typeof p.status!=='string'||!['observed','hypothesis','approved','policy'].includes(p.status))||!nullableText(p.actor)||!commitId(p.commitId)||!(p.observedAt===null||timestamp(p.observedAt))||p.supersededBy!==undefined)return false;
+  if(p.newerOnSameEntity!==undefined&&(!Array.isArray(p.newerOnSameEntity)||!p.newerOnSameEntity.every(text)))return false;
+  if(p.anchors!==undefined&&(typeof p.anchors!=='string'||!['ok','changed','missing'].includes(p.anchors)))return false;
+  if(p.git!==undefined&&(!object(p.git)||!nullableText(p.git.branch)||!nullableText(p.git.revision)||typeof p.git.otherBranch!=='boolean'))return false;
+  if(!nonnegative(r.hops)||typeof r.score!=='number'||!Number.isFinite(r.score)||r.score<0||(r.via!==undefined&&!text(r.via))||(r.edge!==undefined&&!nullableText(r.edge))||(r.seed!==undefined&&(typeof r.seed!=='string'||!['keyword','meaning','both'].includes(r.seed))))return false;
+  const citation=value.citation;
+  if(citation!==null&&(!object(citation)||!text(citation.path)||!Number.isSafeInteger(citation.startLine)||!Number.isSafeInteger(citation.endLine)||Number(citation.endLine)<Number(citation.startLine)||!nullableText(citation.sourceHash)||typeof citation.stale!=='boolean'))return false;
+  if(value.snippet!==undefined&&(!object(value.snippet)||value.snippet.untrusted!==true||typeof value.snippet.value!=='string'))return false;
+  return true;
+}
+export function checkedRecall(value:unknown,domain:string,maxTokens=3000):LocalRecall{
+  const fail=()=>new CloudError('BAD_DOMAIN_RESPONSE','Invalid domain recall response.',502);
+  if(!object(value)||value.ok!==true||value.domain!==domain||!object(value.result))throw fail();
+  const r=value.result;
+  if(!(r.graphCommitId==='ROOT'||commitId(r.graphCommitId))||!Array.isArray(r.items)||r.items.length>MAX_CANDIDATE_ITEMS||!nonnegative(r.omittedCandidates)||typeof r.possiblyTruncated!=='boolean'||Number(r.omittedCandidates)>MAX_ROWS||r.items.some(i=>!validItem(i)))throw fail();
+  if(!nonnegative(r.lexicalMatches)||Number(r.lexicalMatches)>MAX_ROWS||r.lexicalSeedLimitReached!==(Number(r.lexicalMatches)>=CORE_SEED_LIMIT)||r.seedLimit!==CORE_SEED_LIMIT||r.possiblyTruncated!==(r.lexicalSeedLimitReached||Number(r.omittedCandidates)>0))throw fail();
+  if(r.graphCommitId==='ROOT'&&r.items.length||new Set(r.items.map(i=>i.elementId)).size!==r.items.length||byteLength(JSON.stringify(r.items))>MAX_CANDIDATE_BYTES||r.items.some(i=>byteLength(JSON.stringify(i))>maxTokens*4-2))throw fail();
+  if(r.asOf!==undefined&&(!object(r.asOf)||(r.asOf.commitId!==undefined&&r.asOf.commitId!==r.graphCommitId)||(r.asOf.time!==undefined&&!timestamp(r.asOf.time))))throw fail();
+  return r as unknown as LocalRecall;
 }
 // Global item budget covers serialized returned items, including separators. The
 // bounded status/revision manifest is separate metadata; tokens are estimates.
-export async function federatedRecall(input:RecallRequest,catalog:DomainRecord[],fetchLocal:(name:string,body:Omit<RecallRequest,'domains'>,signal:AbortSignal)=>Promise<LocalRecall>,deadlineMs=RECALL_DEADLINE_MS){
+export async function federatedRecall(input:RecallRequest,catalog:DomainRecord[],fetchLocal:(name:string,body:Omit<RecallRequest,'domains'>,signal:AbortSignal)=>Promise<LocalRecall>,deadlineMs=RECALL_DEADLINE_MS,parent?:AbortSignal){
+  requireActiveRequest(parent);
   const {names,byName}=readSelection(input,catalog);
   const groups:Group[]=names.map(domain=>({domain,status:'error',error:{code:'DOMAIN_TIMEOUT',message:'Domain not queried before deadline.'}}));
   const candidates:Item[][]=names.map(()=>[]);
   const {domains:_,...body}=input;
-  // Do not divide the final budget by domain count: any one domain may contain
-  // the only relevant item. The global packer applies the shared budget once.
+  // Each domain applies only the individual item bound and separate transport cap.
+  // The global packer applies the cumulative final budget once.
   const localBudget=input.max_tokens;
   // One deadline for the entire fanout; do not launch more work after it expires.
   const deadline=Date.now()+deadlineMs;
@@ -46,9 +81,10 @@ export async function federatedRecall(input:RecallRequest,catalog:DomainRecord[]
       const i=cursor++,domain=names[i],entry=byName.get(domain);
       try{requireReadyDomain(domain,entry);}catch(error){groups[i]={domain,status:'error',error:fault(error).error};continue;}
       const remaining=deadline-Date.now();if(remaining<=0)continue;
+      if(parent?.aborted){groups[i]={domain,status:'error',error:{code:'REQUEST_ABORTED',message:'Request was cancelled.'}};continue;}
       try{
-        const result=await withDeadline(remaining,signal=>fetchLocal(domain,{...body,max_tokens:localBudget},signal));
-        groups[i]={domain,status:'ok',graphCommitId:result.graphCommitId,items:[],omittedCandidates:result.omittedCandidates,...(result.asOf!==undefined?{asOf:result.asOf}:{})};
+        const result=await withDeadline(remaining,signal=>fetchLocal(domain,{...body,max_tokens:localBudget},signal),parent);
+        groups[i]={domain,status:'ok',graphCommitId:result.graphCommitId,items:[],omittedCandidates:result.omittedCandidates,possiblyTruncated:result.possiblyTruncated,lexicalMatches:result.lexicalMatches,lexicalSeedLimitReached:result.lexicalSeedLimitReached,...(result.asOf!==undefined?{asOf:result.asOf}:{})};
         candidates[i]=result.items;
       }catch(error){groups[i]={domain,status:'error',error:fault(error).error};}
     }
@@ -60,10 +96,10 @@ export async function federatedRecall(input:RecallRequest,catalog:DomainRecord[]
   for(let rank=0;rank<Math.max(0,...candidates.map(x=>x.length));rank++)for(let i=0;i<groups.length;i++){
     const group=groups[i],item=candidates[i][rank];if(group.status!=='ok'||!item)continue;
     const cost=byteLength(JSON.stringify(item))+(count?1:0);
-    if(used+cost>input.max_tokens*4){group.omittedCandidates++;continue;}
+    if(used+cost>input.max_tokens*4){group.omittedCandidates++;group.possiblyTruncated=true;continue;}
     group.items.push(item);used+=cost;count++;
   }
-  const result={groups,complete:groups.every(g=>g.status==='ok'),exhaustive:false,atomicSnapshot:false,maxTokens:input.max_tokens,estimatedItemTokens:Math.ceil(used/4),itemCount:count,ranking:'round-robin-local-rank',budgetScope:'items-only; status and revision metadata excluded'};
+  const result={groups,knownOmissions:groups.reduce((n,g)=>n+(g.status==='ok'?g.omittedCandidates:0),0),possiblyTruncated:groups.some(g=>g.status==='ok'&&g.possiblyTruncated),complete:groups.every(g=>g.status==='ok'),exhaustive:false,seedLimit:CORE_SEED_LIMIT,atomicSnapshot:false,maxTokens:input.max_tokens,estimatedItemTokens:Math.ceil(used/4),itemCount:count,ranking:'round-robin-local-rank',budgetScope:'items-only; status and revision metadata excluded'};
   if(byteLength(JSON.stringify(result))>MAX_RESULT_BYTES)throw new CloudError('RESULT_LIMIT','Federated response exceeds limit.',413);
   return result;
 }

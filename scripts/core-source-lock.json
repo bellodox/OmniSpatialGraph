@@ -29,5 +29,12 @@
       "sha256": "05fe2dbb4a97b5e07415a8d0dd5ce26892629f69c84c9b45f0b29ce9f705f775",
       "crlfSha256": "b77e797e52bbcbab7bc76d0625af4bc2a488b80182b6d362b9294af5b2d08232"
     }
+  },
+  "reviewedFiles": {
+    "packages/core/src/retrieval.ts": {
+      "sha256": "451c36d6b673c467c13827866543b641e6d2ddb84c22298613873a56114981ac",
+      "crlfSha256": "a838c1ead0f83fa0219a603f3518cb916342da8ea48bfaba7b0f716c5bc7e052",
+      "reason": "Restore v0.1.7 opt-in candidate mode; count lexical matches before seed cap and tolerate non-memory tags."
+    }
   }
 }

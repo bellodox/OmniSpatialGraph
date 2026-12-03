@@ -1,6 +1,6 @@
 # OmniSpatialGraph (osg)
 
-> **Cloud branch — 2026-12-02:** The root [manifest](package.json) declares private OSG Cloud 0.1.5 on Node 24, not the original publishable CLI package. Start with the [cloud guide](README-cloud.md) and designated [current handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-02). Root/nested staging and the explicit legacy CLI build/dependency boundary have been repaired. The handoff attributes independent local evidence, historical failures and pending final reviews; it does not claim remote deployment or formal acceptance. The local CLI guide below applies to retained sources through the legacy build, not the cloud build or original packaging contract.
+> **Cloud branch — 2026-12-02:** The root [manifest](package.json) declares private OSG Cloud 0.1.10 on Node 24. Start with the [cloud guide](README-cloud.md) and [current audit](docs/AUDIT-v0.1.10.md). This is a full-source archive, not proof of Git ancestry or remote acceptance. The local CLI guide below applies to retained sources via `npm run build:legacy`; the cloud build uses a staged portable core.
 
 Experimental temporal-world API for simultaneous simulation, browser and agent clients: [design, API and limits](docs/experimental-live-world.md).
 
