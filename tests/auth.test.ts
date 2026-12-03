@@ -23,12 +23,13 @@ test('verified signed tokens, wrong subject, wrong audience/issuer, expiry and m
 test('OAuth admin scope is ignored and not advertised unless enabled; challenge asks for read and write',async()=>{
  const {privateKey,publicKey}=await generateKeyPair('ES256',{extractable:true});const jwk=await exportJWK(publicKey);const keys=createLocalJWKSet({keys:[{...jwk,kid:'k',alg:'ES256'}]});
  const sign=(scope:string,lifetime=3600)=>{const now=Math.floor(Date.now()/1000);return new SignJWT({scope,client_id:'claude',jti:'j'}).setProtectedHeader({alg:'ES256',kid:'k',typ:'at+jwt'}).setSubject(env.OWNER_SUB!).setIssuer(env.AUTH_ISSUER).setAudience(env.RESOURCE_URL).setIssuedAt(now).setExpirationTime(now+lifetime).sign(privateKey);};
- assert.deepEqual(protectedMetadata(env).scopes_supported,['osg:read','osg:write']);
- assert.deepEqual(protectedMetadata({...env,AUTH_OAUTH_ADMIN:'true'}).scopes_supported,['osg:read','osg:write','osg:admin']);
- const plain=await authenticate(req(await sign('osg:read osg:write osg:admin')),env,false,keys);assert.equal(plain.scopes.has('osg:admin'),false);assert.equal(plain.scopes.has('osg:write'),true);
+ assert.deepEqual(protectedMetadata(env).scopes_supported,['osg:read','osg:write','offline_access']);
+ assert.deepEqual(protectedMetadata({...env,AUTH_OAUTH_ADMIN:'true'}).scopes_supported,['osg:read','osg:write','osg:admin','offline_access']);
+ const plain=await authenticate(req(await sign('osg:read osg:write osg:admin offline_access')),env,false,keys);assert.equal(plain.scopes.has('osg:admin'),false);assert.equal(plain.scopes.has('osg:write'),true);
  assert.equal(plain.mode,'oauth');assert.deepEqual(plain.authInfo.scopes,['osg:read','osg:write'],'SDK scope gate receives filtered grants, never raw JWT scope');
  const admin=await authenticate(req(await sign('osg:read osg:admin')),{...env,AUTH_OAUTH_ADMIN:'true'},false,keys);assert.equal(admin.scopes.has('osg:admin'),true);
  await assert.rejects(authenticate(req(await sign('osg:admin')),env,false,keys),{code:'UNAUTHORIZED'});
+ await assert.rejects(authenticate(req(await sign('offline_access')),env,false,keys),{code:'UNAUTHORIZED'},'Advertised offline access alone grants no OSG permissions');
  assert.match(authChallenge(env),/scope="osg:read osg:write"/);assert.match(authChallenge(env,'osg:write',true),/scope="osg:write".*insufficient_scope/);
 });
 test('maximum token lifetime is configurable within bounds',async()=>{

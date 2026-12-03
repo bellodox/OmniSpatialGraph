@@ -25,7 +25,7 @@ export function maxTokenSeconds(env:AuthEnv):number{
   if(!Number.isSafeInteger(value)||value<300||value>86400)throw new CloudError('AUTH_CONFIG','AUTH_MAX_TOKEN_SECONDS must be an integer from 300 to 86400.',503);
   return value;
 }
-export function protectedMetadata(env:AuthEnv){httpsUrl(env.AUTH_ISSUER,'AUTH_ISSUER');return {resource:resource(env).href,authorization_servers:[env.AUTH_ISSUER],scopes_supported:oauthScopes(env),bearer_methods_supported:['header'],resource_name:'OSG Cloud'};}
+export function protectedMetadata(env:AuthEnv){httpsUrl(env.AUTH_ISSUER,'AUTH_ISSUER');return {resource:resource(env).href,authorization_servers:[env.AUTH_ISSUER],scopes_supported:[...oauthScopes(env),'offline_access'],bearer_methods_supported:['header'],resource_name:'OSG Cloud'};}
 // Without a specific operation, ask for read and write together so a client obtains both in
 // one sign-in instead of failing later on its first save.
 export function authChallenge(env:AuthEnv,scope?:Scope,insufficient=false){const url=resource(env);const wanted=scope??'osg:read osg:write';return `Bearer resource_metadata="${url.origin}/.well-known/oauth-protected-resource/mcp", scope="${wanted}"${insufficient?', error="insufficient_scope", error_description="Grant the required OSG scope to continue"':''}`;}
