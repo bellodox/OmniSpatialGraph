@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { commit,verify,type Proposal } from '../.generated/packages/core/src/graph.js';
-import { context } from '../.generated/packages/core/src/retrieval.js';
+import { context,technicalTokens,tokenize } from '../.generated/packages/core/src/retrieval.js';
 import { SQLiteGraphPort,checkedRow,type SqlDriver } from '../packages/storage-cloudflare/src/index.ts';
 import { sqliteDriver } from './sqlite-driver.mjs';
 import { candidateLimits } from '../src/recall.ts';
@@ -78,6 +78,26 @@ test('F06: symbolic and dimensional technical terms remain distinct',async()=>{
   const terms=['C++','C#','3D','R','6DOF','UE5','SHA256'];
   await commit(store,terms.map((term,i)=>episode(`term-${i}`,term)),actor);
   for(let i=0;i<terms.length;i++){const result=await query(store,terms[i]);assert.ok(result.items.some(x=>x.elementId===id(`term-${i}`)),terms[i]);if(i<2)assert.ok(!result.items.some(x=>x.elementId===id(`term-${1-i}`)));}
+ }finally{db.close();}
+});
+test('versioned symbolic language tokens preserve bases without leaking plain C or numeric tokens',()=>{
+ for(const term of ['C++17','C++20','C#12'])assert.deepEqual(technicalTokens(term),[term.startsWith('C++')?'c++':'c#',term.toLowerCase()]);
+ assert.deepEqual(technicalTokens('(C++20), [C#12]; C++17.'),['c++','c++20','c#','c#12','c++','c++17']);
+ for(const term of ['xC++20','_C++20','$C#12','λC#12','1C++17','C++20suffix','C#12_name','C++20$','C+++20','C##12']){
+  assert.ok(!technicalTokens(term).some(token=>token==='c++'||token==='c#'),term);
+ }
+ assert.deepEqual(technicalTokens('C C++ C#'),['c','c++','c#']);
+ assert.deepEqual(tokenize('C++20 C#12'),['20','12'],'ordinary tokenization remains unchanged');
+});
+test('candidate language queries find versioned episodes and keep plain C separate',async()=>{
+ const {db,store}=open();try{
+  const terms=['C++17','C++20','C#12','C'];
+  await commit(store,terms.map((term,i)=>episode(`version-${i}`,term)),actor);
+  for(const [term,expected] of [['C++',[0,1]],['C++20',[0,1]],['C#',[2]],['C#12',[2]],['C',[3]]] as const){
+   const result=await query(store,term);assert.deepEqual(new Set(result.items.map(item=>item.elementId)),new Set(expected.map(i=>id(`version-${i}`))),term);
+  }
+  const ordinary=await context(store,'C++20',3000,async()=>true,undefined,{now:0});
+  assert.ok(!('omittedCandidates' in ordinary));assert.ok(!('lexicalMatches' in ordinary));assert.ok(!('lexicalSeedLimitReached' in ordinary));
  }finally{db.close();}
 });
 test('F05: exact concept selector resolves sibling shards at selected revision',async()=>{

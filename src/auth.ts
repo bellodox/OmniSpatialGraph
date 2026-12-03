@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createRemoteJWKSet,jwtVerify,type JWTVerifyGetKey } from 'jose';
+import type { AuthInfo } from '@modelcontextprotocol/server';
 import { CloudError } from './errors.ts';
 import { parseScopes,scopes,type Scope } from './http.ts';
 export interface AuthEnv {
@@ -10,7 +11,7 @@ export interface AuthEnv {
   /** "true" lets an OAuth token carry osg:admin. Off by default: assistants only read and append. */
   AUTH_OAUTH_ADMIN?:string;
 }
-export interface Principal {actor:string;scopes:Set<string>;mode:'oauth'|'machine'}
+export type Principal = {actor:string;scopes:Set<string>} & ({mode:'oauth';authInfo:AuthInfo}|{mode:'machine'});
 export function httpsUrl(value:string|undefined,label:string):URL {
   try{const u=new URL(value??'');if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||u.hostname.endsWith('.invalid'))throw Error();return u;}catch{throw new CloudError('AUTH_CONFIG',`${label} requires an explicitly configured HTTPS URL.`,503);}
 }
@@ -60,7 +61,8 @@ export async function authenticate(request:Request,env:AuthEnv,allowMachine:bool
     const allowedScopes:readonly string[]=oauthScopes(env);
     const granted=new Set([...parseScopes(payload.scope)].filter(s=>allowedScopes.includes(s)));
     if(!granted.size)throw Error('no OSG scopes');
-    return {actor:await actor([env.AUTH_ISSUER,payload.sub,client]),scopes:granted,mode:'oauth'};
+    // Forward only cryptographically verified identity and policy-filtered scopes to the SDK.
+    return {actor:await actor([env.AUTH_ISSUER,payload.sub,client]),scopes:granted,mode:'oauth',authInfo:{token,clientId:client,scopes:[...granted],expiresAt:payload.exp,resource:new URL(audience)}};
   }catch(error){
     // The client only sees a generic 401. Log the category (never the token or its claims) so
     // the operator can diagnose a provider misconfiguration with `wrangler tail`.

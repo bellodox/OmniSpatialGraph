@@ -4,7 +4,7 @@
 
 OSG Cloud exposes OmniSpatialGraph as a single-owner, authenticated remote technical-memory service. It runs on one Cloudflare Worker and one isolated SQLite-backed Durable Object per knowledge domain, plus a small registry Durable Object. It preserves canonical GraphPort, row format, hashes, commit IDs and temporal queries. It does not execute Orbiter/SpaceXpanse physics, transfer splat assets or replace native ChatGPT memory.
 
-**Status:** uncommitted v0.1.11 corrective candidate against committed v0.1.10. The [current checkout handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-03) records fresh validation and the unresolved full-typecheck blocker. The [archive audit](docs/AUDIT-v0.1.11.md) and [scope](docs/SCOPE-v0.1.11.md) retain their supplied-artifact context; local results are not production acceptance.
+**Status:** committed v0.1.11 plus uncommitted retrieval, authorization and validation repairs. The [current checkout handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-03) owns the baseline, resolved typecheck failure and attributed local validation. The [archive audit](docs/AUDIT-v0.1.11.md) and [scope](docs/SCOPE-v0.1.11.md) retain their supplied-artifact context; local results are not production acceptance.
 
 ## 1. Build from the repository root
 

@@ -32,9 +32,9 @@
   },
   "reviewedFiles": {
     "packages/core/src/retrieval.ts": {
-      "sha256": "3693a89712c8b752ad9838af80e3d95a53427f56de4f4c8e78656f86a9deb6da",
-      "crlfSha256": "30940cddabb14d366945383d364fba076949f004af318f4e1451ba446d35de1f",
-      "reason": "v0.1.11: distinct terminal seeds, technical vocabulary, logical topic selection, precise valid time, safe edge weights; local defaults retained except safe generic weights."
+      "sha256": "ba97bd350245abb7f9677fe40c37f848121f89afb95345d13a8f9878bee86105",
+      "crlfSha256": "20b82577a022fcdafb30a8814dd5e2244d3a04d8cc062bfecc2a9782e8ebbbb5",
+      "reason": "v0.1.11: distinct terminal seeds, technical vocabulary, logical topic selection, precise valid time, safe edge weights; repair adds checked result contracts and versioned symbolic language bases in candidate mode. Local defaults retained except safe generic weights."
     }
   }
 }

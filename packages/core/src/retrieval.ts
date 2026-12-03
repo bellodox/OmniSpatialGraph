@@ -27,8 +27,13 @@ export function tokenize(text: string): string[] {
 /** Opt-in technical tokenization: preserve symbolic language names and mixed identifiers. */
 export function technicalTokens(text: string): string[] {
   const out: string[] = [];
-  for (const raw of text.normalize('NFC').match(/[cC](?:\+\+|#)(?![\p{L}\p{N}_])|[\p{L}\p{N}_$]+/gu) ?? []) {
-    if (/^[cC](?:\+\+|#)$/.test(raw)) { out.push(raw.toLowerCase()); continue; }
+  for (const raw of text.normalize('NFC').match(/(?<![\p{L}\p{N}_$+#])[cC](?:\+\+|#)[0-9]*(?![\p{L}\p{N}_$+#])|[\p{L}\p{N}_$]+/gu) ?? []) {
+    const symbolic = raw.match(/^([cC](?:\+\+|#))([0-9]*)$/);
+    if (symbolic) {
+      out.push(symbolic[1]!.toLowerCase());
+      if (symbolic[2]) out.push(raw.toLowerCase());
+      continue;
+    }
     const normal = tokenize(raw);
     out.push(...normal);
     if (/\p{L}/u.test(raw) && /\p{N}/u.test(raw)) {
@@ -92,8 +97,31 @@ export const minSimilarity = 0.35;
 
 const propsOf = (row: GraphRow) => JSON.parse(row.props ?? '{}') as Record<string, unknown>;
 
+export interface ContextResult {
+  graphCommitId: string;
+  items: ContextItem[];
+  estimatedTokens: number;
+  maxTokens: number;
+  asOf?: { commitId?: string; time?: string; timeMicros?: number };
+}
+
+export interface CandidateContextResult extends ContextResult {
+  omittedCandidates: number;
+  lexicalMatches: number;
+  distinctLexicalMatches: number;
+  lexicalSeedLimitReached: boolean;
+}
+
+type StaleCheck = (path: string, sourceHash: string | null) => Promise<boolean>;
+
+export function context(store: GraphPort, query: string, maxTokens: number, stale: StaleCheck,
+  entity: string | undefined, options: ContextOptions & { candidates: NonNullable<ContextOptions['candidates']> }): Promise<CandidateContextResult>;
+export function context(store: GraphPort, query: string, maxTokens: number, stale: StaleCheck,
+  entity?: string, options?: ContextOptions & { candidates?: undefined }): Promise<ContextResult>;
+export function context(store: GraphPort, query: string, maxTokens: number, stale: StaleCheck,
+  entity: string | undefined, options: ContextOptions): Promise<ContextResult | CandidateContextResult>;
 export async function context(store: GraphPort, query: string, maxTokens: number,
-  stale: (path: string, sourceHash: string | null) => Promise<boolean>, entity?: string, options: ContextOptions = {}) {
+  stale: StaleCheck, entity?: string, options: ContextOptions = {}): Promise<ContextResult | CandidateContextResult> {
   let view: HeadView;
   let asOf: { commitId?: string; time?: string; timeMicros?: number } | undefined;
   if (options.atCommit !== undefined || options.atTime !== undefined) {
@@ -408,7 +436,7 @@ export async function context(store: GraphPort, query: string, maxTokens: number
       if (packed.size >= candidateMode.maxItems || !await pack(row, budget)) omittedCandidates++;
     }
     const items = ranked.filter(row=>packed.has(row.element_id)).map(row=>packed.get(row.element_id)!);
-    return { graphCommitId: head, items, estimatedTokens: Math.ceil(candidateBytes / 4), maxTokens, omittedCandidates, lexicalMatches, distinctLexicalMatches, lexicalSeedLimitReached: distinctLexicalMatches >= 24, ...(asOf ? { asOf } : {}) };
+    return { graphCommitId: head, items, estimatedTokens: Math.ceil(candidateBytes / 4), maxTokens, omittedCandidates, lexicalMatches, distinctLexicalMatches, lexicalSeedLimitReached: distinctLexicalMatches >= 24, ...(asOf ? { asOf } : {}) } satisfies CandidateContextResult;
   }
   if (entity !== undefined && ranked[0]?.element_id === entity) await pack(ranked[0], budget);
   for (const row of ranked) if (row.kind === 'episode' && !packed.has(row.element_id) && episodeBytes < reserve) await pack(row, budget);

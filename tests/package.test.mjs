@@ -16,7 +16,7 @@ test('private cloud root dependency declarations agree with reviewed lockfile',(
  assert.equal(manifest.overrides['@huggingface/transformers@4.3.1'].sharp,'0.35.5');
 });
 test('compiled checkout exports expose both adapters and all retained core APIs',async()=>{
- const core=await import('osg-cloud/core');assert.equal(core.hash({a:1}),'015abd7f5cc57a2dd94b7590f04ad8084273905ee33ec5beae62276a97f862');
+ const core=await import('osg-cloud/core');assert.equal(core.hash({a:1}),'015abd7f5cc57a2dd94b7590f04ad8084273905ee33ec5cebeae62276a97f862');
  assert.equal(typeof (await import('osg-cloud/storage-cloudflare')).SQLiteGraphPort,'function');
  assert.equal(typeof (await import('osg-cloud/storage-lance')).openStore,'function');
  assert.equal(typeof (await import('osg-cloud/world')).WorldGraph,'function');

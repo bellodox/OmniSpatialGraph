@@ -23,7 +23,7 @@
     "smoke:domains": "node scripts/smoke-domains.mjs",
     "release:check": "node scripts/release-check.mjs",
     "local": "node dist/cli/src/public.js",
-    "test:legacy:full": "npm run build:legacy && node --test tests/audit-fixes.test.mjs tests/boundary.test.mjs tests/integration.test.mjs tests/cli-packaging.test.mjs tests/contract.test.mjs tests/diagnostics.test.mjs tests/embeddings.test.mjs tests/features.test.mjs tests/graph.test.mjs tests/independent.test.mjs tests/languages.test.mjs tests/legacy-storage.test.mjs tests/memory.test.mjs tests/migrate.test.mjs tests/package.test.mjs tests/participation.test.mjs tests/provider.test.mjs tests/restore.test.mjs tests/retry.test.mjs tests/security.test.mjs tests/swift.test.mjs tests/treesitter.test.mjs tests/world.test.mjs && npm run test:parity"
+    "test:legacy:full": "npm run build:legacy && node --test tests/audit-fixes.test.mjs tests/boundary.test.mjs tests/integration.test.mjs tests/cli-packaging.test.mjs tests/contract.test.mjs tests/diagnostics.test.mjs tests/embeddings.test.mjs tests/features.test.mjs tests/graph.test.mjs tests/independent.test.mjs tests/languages.test.mjs tests/legacy-storage.test.mjs tests/memory.test.mjs tests/migrate.test.mjs tests/package.test.mjs tests/participation.test.mjs tests/provider.test.mjs tests/restore.test.mjs tests/retry.test.mjs tests/security.test.mjs tests/treesitter.test.mjs tests/world.test.mjs && node --test tests/swift.test.mjs && npm run test:parity"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",

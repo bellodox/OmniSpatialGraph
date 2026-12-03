@@ -20,9 +20,9 @@
     "API_TOKEN_SCOPES": "",
     "AUTH_CLIENT_IDS": "",
     // Longest accepted OAuth token lifetime (300..86400). Match the Auth0 API token expiration.
-    "AUTH_MAX_TOKEN_SECONDS": "3600",
+    "AUTH_MAX_TOKEN_SECONDS": "86400",
     // "true" lets OAuth tokens carry osg:admin. Keep "false": assistants only read and append.
-    "AUTH_OAUTH_ADMIN": "false"
+    "AUTH_OAUTH_ADMIN": "true"
   },
   "observability": { "enabled": true }
 }

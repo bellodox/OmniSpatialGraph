@@ -6,13 +6,16 @@ Notable changes, not a test transcript. The current cloud-branch root manifest d
 
 ### Checkout reconciliation — 2026-12-03
 
-- Reconcile the uncommitted v0.1.11 candidate against committed v0.1.10 (67e1af4), distinguishing supplied archive evidence from fresh installed-dependency checks. Correct documentation routing, candidate limits and head-projection/write-verification explanations. The [current handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-03) owns test results and the persisting typecheck blocker; no application repair or release is claimed.
+- Reconcile uncommitted repairs against committed v0.1.11 (87fd01b), retaining earlier failures as historical evidence. The [current handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-03) owns attributed validation and current status; no release is claimed.
+- Give ordinary and candidate retrieval explicit shared contracts and overloads, removing the typecheck failure without suppressions. Candidate-only tokenization preserves base and versioned symbolic language names without colliding with plain C; update the strict derivative lock without a baseline bypass.
+- Forward verified, policy-filtered OAuth identity to the MCP SDK and enforce per-tool insufficient-scope HTTP 403 Bearer challenges on modern and legacy lanes, retaining application authorization checks.
+- Correct a malformed expected package checksum literal, not the hash implementation. Run all unchanged Swift tests in a separate full-legacy phase before parity to avoid measured aggregate contention; retain every test, assertion, timeout and retry policy.
 
 ### OSG Cloud 0.1.11 — 2026-12-03
 
 - Select distinct terminal identities before the lexical seed cap, preserve technical terms and resolve exact topic selectors across logical shards. Restore episode priority at intermediate and final packing stages.
 - Fresh durable verification before publication and idempotent acknowledgement; preserve warm read caching. Validate historical response selectors and exact microseconds; report episode lifecycle and handle generic relationship weights safely.
-- Reuse serialized candidate sizes, add optional explicit recall-domain admission bound, cover previously omitted CLI tests and add an authenticated MCP runtime fixture. Actual runtime remains an acceptance gate.
+- Reuse serialized candidate sizes, add optional explicit recall-domain admission bound, cover previously omitted CLI tests and add an authenticated MCP runtime fixture. See the [current handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-03) for subsequent local runtime evidence and remote limits.
 - Add offline snapshot restoration regression and operator recovery procedure; no public import, schema, auth or dependency changes. See [audit](docs/AUDIT-v0.1.11.md).
 
 ### OSG Cloud 0.1.10 — 2026-12-02

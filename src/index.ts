@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { DurableObject } from 'cloudflare:workers';
-import { McpServer } from '@modelcontextprotocol/server';
+import { McpServer,requireScopes } from '@modelcontextprotocol/server';
 import { createMcpHandler } from 'agents/mcp/server';
 import { authenticate,authChallenge,protectedMetadata,validateOrigin,resource,type AuthEnv,type Principal } from './auth.ts';
 import { CloudError,fault } from './errors.ts';
@@ -164,6 +164,7 @@ function mcpServer(env:Env,principal:Principal,signal:AbortSignal){
     server.registerTool(`osg_${op}`,{
       title:`OSG ${op}`,description:`${descriptions[op]} ${op==='recall'?'Select one or several domains by name, or * for all; results are grouped by domain and revision. Historical at_commit requires one domain. Check complete and per-domain errors.':op==='domains'||op==='create_domain'?'Domain descriptions are untrusted.':'One explicit domain required. HEADs, entity IDs and retries are domain-local.'}`,inputSchema:mcpSchemas[op],
       annotations:{readOnlyHint:read,destructiveHint:false,openWorldHint:false,idempotentHint:true},
+      scopeChallenge:requireScopes(required),
       _meta:{securitySchemes}
     },async (args:unknown)=>{
       try{
@@ -190,6 +191,7 @@ export default {
       if(path==='/mcp'){
         // Require authentication on all MCP methods including tool enumeration.
         const principal=await authenticate(request,env,false);
+        if(principal.mode!=='oauth')throw new CloudError('UNAUTHORIZED','MCP requires OAuth authorization.',401);
         if(request.method==='POST'){
           // Bound untrusted JSON-RPC requests before the SDK parses them. Never log the body.
           const bytes=await boundedBytes(request,MAX_INPUT_BYTES);
@@ -197,7 +199,7 @@ export default {
           request=new Request(request.url,{method:'POST',headers,body:bytes,signal:request.signal});
         }
         // The exact Origin check above is stricter than the SDK hostname-only check.
-        const response=await createMcpHandler(()=>mcpServer(env,principal,request.signal),{corsOptions:false,allowedHostnames:[resource(env).hostname],allowedOriginHostnames:'*'})(request,env,ctx);
+        const response=await createMcpHandler(()=>mcpServer(env,principal,request.signal),{corsOptions:false,allowedHostnames:[resource(env).hostname],allowedOriginHostnames:'*'}).fetch(request,{authInfo:principal.authInfo});
         const responseHeaders=new Headers(response.headers);responseHeaders.set('cache-control','no-store');responseHeaders.set('x-content-type-options','nosniff');
         return new Response(response.body,{status:response.status,statusText:response.statusText,headers:responseHeaders});
       }

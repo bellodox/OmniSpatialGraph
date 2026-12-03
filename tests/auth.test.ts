@@ -11,7 +11,8 @@ test('OAuth metadata and challenge use canonical HTTPS resource; origin is restr
 test('verified signed tokens, wrong subject, wrong audience/issuer, expiry and missing scopes',async()=>{
  const {privateKey,publicKey}=await generateKeyPair('ES256',{extractable:true});const jwk=await exportJWK(publicKey);const keys=createLocalJWKSet({keys:[{...jwk,kid:'test',alg:'ES256'}]});
  const token=async(o:{sub?:string;aud?:string;iss?:string;expiration?:string;scope?:string;client?:string;typ?:string;noJti?:boolean;age?:number}={})=>new SignJWT({...(o.scope===undefined?{scope:'osg:read'}:o.scope?{scope:o.scope}:{}),client_id:o.client??'chatgpt-client',...(o.noJti?{}:{jti:'test-token-id'})}).setProtectedHeader({alg:'ES256',kid:'test',typ:o.typ??'at+jwt'}).setSubject(o.sub??env.OWNER_SUB!).setAudience(o.aud??env.RESOURCE_URL).setIssuer(o.iss??env.AUTH_ISSUER).setIssuedAt(Math.floor(Date.now()/1000)-(o.age??0)).setExpirationTime(o.expiration??'5m').sign(privateKey);
- const a=await authenticate(req(await token()),env,false,keys);assert.equal(a.mode,'oauth');assert.equal(a.scopes.has('osg:read'),true);assert.equal(a.scopes.has('osg:write'),false);assert.match(a.actor,/^agent:cloud:[0-9a-f]{32}$/);
+ const signed=await token();const a=await authenticate(req(signed),env,false,keys);assert.equal(a.mode,'oauth');assert.equal(a.scopes.has('osg:read'),true);assert.equal(a.scopes.has('osg:write'),false);assert.match(a.actor,/^agent:cloud:[0-9a-f]{32}$/);
+ assert.equal(a.authInfo.token,signed);assert.equal(a.authInfo.clientId,'chatgpt-client');assert.deepEqual(a.authInfo.scopes,['osg:read']);assert.equal(a.authInfo.resource?.href,env.RESOURCE_URL);assert.ok(a.authInfo.expiresAt!>Date.now()/1000);
  const b=await authenticate(req(await token({client:'codex-client'})),env,false,keys);assert.notEqual(a.actor,b.actor);
  await assert.rejects(authenticate(req(await token({client:'codex-client'})),{...env,AUTH_CLIENT_IDS:'chatgpt-client'},false,keys),{code:'UNAUTHORIZED'});
  for(const o of [{sub:'intruder'},{aud:'https://wrong.example.com/mcp'},{iss:'https://evil.example.com/'},{expiration:'-2m'},{scope:''},{scope:'openid'},{typ:'JWT'},{noJti:true},{client:''},{age:7200},{expiration:'2h'}])await assert.rejects(authenticate(req(await token(o)),env,false,keys),{code:'UNAUTHORIZED'});
@@ -25,6 +26,7 @@ test('OAuth admin scope is ignored and not advertised unless enabled; challenge 
  assert.deepEqual(protectedMetadata(env).scopes_supported,['osg:read','osg:write']);
  assert.deepEqual(protectedMetadata({...env,AUTH_OAUTH_ADMIN:'true'}).scopes_supported,['osg:read','osg:write','osg:admin']);
  const plain=await authenticate(req(await sign('osg:read osg:write osg:admin')),env,false,keys);assert.equal(plain.scopes.has('osg:admin'),false);assert.equal(plain.scopes.has('osg:write'),true);
+ assert.equal(plain.mode,'oauth');assert.deepEqual(plain.authInfo.scopes,['osg:read','osg:write'],'SDK scope gate receives filtered grants, never raw JWT scope');
  const admin=await authenticate(req(await sign('osg:read osg:admin')),{...env,AUTH_OAUTH_ADMIN:'true'},false,keys);assert.equal(admin.scopes.has('osg:admin'),true);
  await assert.rejects(authenticate(req(await sign('osg:admin')),env,false,keys),{code:'UNAUTHORIZED'});
  assert.match(authChallenge(env),/scope="osg:read osg:write"/);assert.match(authChallenge(env,'osg:write',true),/scope="osg:write".*insufficient_scope/);
