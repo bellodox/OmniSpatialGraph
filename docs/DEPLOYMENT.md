@@ -2,6 +2,10 @@
 
 > **Current release:** Build from the repository root using the current Node 24 LTS patch. See [v0.1.10 audit](AUDIT-v0.1.11.md) for verified evidence and blockers. Local success does not establish remote OAuth/ChatGPT acceptance.
 
+## Reported working deployment
+
+The repository owner confirmed on **2026-12-03** that **v0.1.5 from this repository's cloud branch works at [https://cloud.osg.bellodox.com/mcp](https://cloud.osg.bellodox.com/mcp)**. The [current handoff](VALIDATION.md#human-confirmed-live-deployment--v015) records this human-supplied evidence separately from local v0.1.11 validation. No redeployment or independent endpoint test was performed to document this confirmation.
+
 ## Prerequisites
 
 - A reviewed cloud branch with verified pinned-core provenance and successful relevant tests, typecheck and bundle from the actual package root. Consult the current handoff for bounded coverage and pending final reviews, not a claim that every retained upstream test ran.

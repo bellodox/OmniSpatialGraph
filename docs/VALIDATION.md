@@ -4,6 +4,10 @@
 
 This section is the **sole current handoff**. Git inspection confirmed **cloud-cf-adapter**, HEAD **87fd01b25f52921505d2d31b009cf611294cf800** (committed v0.1.11), plus the existing uncommitted repairs. Earlier analysis against committed v0.1.10 (67e1af4) and OSG findings against 883aae2 are historical, not current source or approval. The [archive audit](AUDIT-v0.1.11.md) and [scope](SCOPE-v0.1.11.md) retain their original environment and frozen scope; this reconciliation does not rewrite them.
 
+### Human-confirmed live deployment — v0.1.5
+
+On **2026-12-03**, the repository owner confirmed that **v0.1.5 from this repository's cloud branch works at [https://cloud.osg.bellodox.com/mcp](https://cloud.osg.bellodox.com/mcp)**. This is human-supplied operational evidence, not an independently executed endpoint or OAuth test by the documenting agent. It applies to the reported deployed v0.1.5, not the newer local v0.1.11 code or its repairs. No exact deployed commit, client-specific acceptance, recovery, load or security certification is inferred. The unverified remote checks below concern the newer candidate and broader acceptance, not a denial of this working deployment.
+
 ### Verified changes against v0.1.10
 
 - [Candidate retrieval](../packages/core/src/retrieval.ts) chooses the strongest historical match per terminal successor identity before the 24-seed cap; it reports raw and distinct lexical counts separately. Candidate-mode technical tokenization is used consistently for prefiltering/scoring. Exact canonical topic selectors include logical siblings in the selected revision. Ordinary local mode remains distinct; own-property relationship-weight lookup also applies there.

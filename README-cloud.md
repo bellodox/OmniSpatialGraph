@@ -6,6 +6,8 @@ OSG Cloud exposes OmniSpatialGraph as a single-owner, authenticated remote techn
 
 **Status:** committed v0.1.11 plus uncommitted retrieval, authorization and validation repairs. The [current checkout handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-03) owns the baseline, resolved typecheck failure and attributed local validation. The [archive audit](docs/AUDIT-v0.1.11.md) and [scope](docs/SCOPE-v0.1.11.md) retain their supplied-artifact context; local results are not production acceptance.
 
+**Working deployment:** the repository owner confirmed on 2026-12-03 that **v0.1.5 from the cloud branch works at [https://cloud.osg.bellodox.com/mcp](https://cloud.osg.bellodox.com/mcp)**. See the [deployment evidence and version boundary](docs/VALIDATION.md#human-confirmed-live-deployment--v015); this does not establish deployment of the newer local v0.1.11 changes.
+
 ## 1. Build from the repository root
 
 This is a full codebase, not the historical nested overlay. Preserve and review existing checkout changes, `.git` history and runtime stores; never overwrite them with this archive. There is one root private `osg-cloud` dependency manifest and lockfile. The legacy/local sources remain under `packages/`. The cloud build stages six exact upstream files plus one explicitly locked, reviewed retrieval derivative (restoring the v0.1.7 opt-in mode). The [staging helper](scripts/stage-core.mjs) accepts exact approved LF or whole-file CRLF bytes. Full-history Git must prove ancestry and unchanged other staged files; shallow/no-Git archives establish content equality only. No unverified-base escape hatch is accepted.
