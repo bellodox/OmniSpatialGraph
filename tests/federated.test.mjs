@@ -6,7 +6,7 @@ import {CloudError} from '../src/errors.ts';
 const catalog=['alpha','beta','gamma','delta','epsilon','zeta'].map(name=>({name,description:'',created_at:0,state:'ready'}));
 const req={domains:'*',query:'test',max_tokens:1024};
 const item=(id,text='x')=>({elementId:id,kind:'episode',provenance:{status:'hypothesis',actor:'agent:test',commitId:'c'+'a'.repeat(64),observedAt:null},reason:{hops:0,score:1},citation:null,data:{untrusted:true,value:{text}}});
-const local=(name,items=[item('same-id')])=>({graphCommitId:'c'+(name==='alpha'?'a':'b').repeat(64),items,omittedCandidates:0,possiblyTruncated:false,lexicalMatches:0,lexicalSeedLimitReached:false,seedLimit:24});
+const local=(name,items=[item('same-id')])=>({graphCommitId:'c'+(name==='alpha'?'a':'b').repeat(64),items,omittedCandidates:0,possiblyTruncated:false,lexicalMatches:0,distinctLexicalMatches:0,lexicalSeedLimitReached:false,seedLimit:24});
 test('all, selected and single query preserve domain/revision provenance, even duplicate IDs',async()=>{
  for(const domains of ['*',['beta','alpha'],['alpha']]){
   const called=[];const r=await federatedRecall({...req,domains},catalog,async(name,args)=>{called.push(name);assert.equal(args.query,'test');assert.equal(args.domains,undefined);return local(name);});
@@ -30,7 +30,7 @@ test('deadline aborts in-flight reads and prevents further graph calls',async()=
 });
 test('historical commit only accepted for one named domain; valid-time passed unchanged',async()=>{
  for(const domains of ['*',['alpha','beta']])assert.throws(()=>readSelection({...req,domains,at_commit:'ROOT'},catalog),{code:'INVALID_INPUT'});
- await federatedRecall({...req,domains:['alpha'],at_commit:'ROOT',at_time_micros:123},catalog,async(name,args)=>{assert.equal(args.at_commit,'ROOT');assert.equal(args.at_time_micros,123);return {...local(name,[]),graphCommitId:'ROOT'};});
+ await federatedRecall({...req,domains:['alpha'],at_commit:'ROOT',at_time_micros:123},catalog,async(name,args)=>{assert.equal(args.at_commit,'ROOT');assert.equal(args.at_time_micros,123);return {...local(name,[]),graphCommitId:'ROOT',asOf:{commitId:'ROOT',time:new Date(123/1000).toISOString(),timeMicros:123}};});
 });
 test('local response mismatch and malformed revision rejected; empty registry is explicit',async()=>{
  for(const x of [null,{ok:true,domain:'beta',result:local('alpha')},{ok:true,domain:'alpha',result:{...local('alpha'),graphCommitId:'bad'}}])assert.throws(()=>checkedRecall(x,'alpha'),{code:'BAD_DOMAIN_RESPONSE'});
@@ -76,7 +76,7 @@ test('regression A10: outer abort prevents further fanout and propagates to acti
  await assert.rejects(withDeadline(1000,async()=>{assert.fail('cancelled callback dispatched');},controller.signal),{code:'REQUEST_ABORTED'});
 });
 test('recall that may have hit the core seed cap is reported as possiblyTruncated',async()=>{
- const r=await federatedRecall({domains:['alpha','beta'],query:'fixture',max_tokens:3000},catalog,async name=>({...local(name),possiblyTruncated:name==='alpha',lexicalMatches:name==='alpha'?25:0,lexicalSeedLimitReached:name==='alpha'}));
+ const r=await federatedRecall({domains:['alpha','beta'],query:'fixture',max_tokens:3000},catalog,async name=>({...local(name),possiblyTruncated:name==='alpha',lexicalMatches:name==='alpha'?25:0,distinctLexicalMatches:name==='alpha'?25:0,lexicalSeedLimitReached:name==='alpha'}));
  assert.equal(r.possiblyTruncated,true);assert.equal(r.groups.find(g=>g.domain==='alpha').possiblyTruncated,true);assert.equal(r.groups.find(g=>g.domain==='beta').possiblyTruncated,false);assert.equal(r.complete,true);
  assert.throws(()=>checkedRecall({ok:true,domain:'alpha',result:{...local('alpha'),possiblyTruncated:undefined}},'alpha'),{code:'BAD_DOMAIN_RESPONSE'});
 });
@@ -89,9 +89,32 @@ test('regression A01: intermediate response can exceed global budget; smaller ca
 });
 
 test('regression: truncation metadata survives aggregation, including 20,000-row graph bounds',async()=>{
- const localResult={...local('alpha',[]),omittedCandidates:11000,possiblyTruncated:true,lexicalMatches:25,lexicalSeedLimitReached:true};
+ const localResult={...local('alpha',[]),omittedCandidates:11000,possiblyTruncated:true,lexicalMatches:25,distinctLexicalMatches:25,lexicalSeedLimitReached:true};
  const value=checkedRecall({ok:true,domain:'alpha',result:localResult},'alpha');
  const result=await federatedRecall({domains:['alpha'],query:'fixture',max_tokens:3000},catalog,async()=>value);
  assert.equal(result.knownOmissions,11000);assert.equal(result.groups[0].lexicalMatches,25);assert.equal(result.groups[0].lexicalSeedLimitReached,true);assert.equal(result.seedLimit,24);assert.equal(result.possiblyTruncated,true);
  for(const invalid of [{...localResult,lexicalMatches:0},{...localResult,seedLimit:23},{...localResult,omittedCandidates:20001}])assert.throws(()=>checkedRecall({ok:true,domain:'alpha',result:invalid},'alpha'),{code:'BAD_DOMAIN_RESPONSE'});
+});
+
+test('F02: globally reserve memory capacity before packing concepts',async()=>{
+ const concept={...item('concept'),kind:'concept'},decision=item('decision','x'.repeat(650));
+ assert.ok(Buffer.byteLength(JSON.stringify([decision]))<=1024);assert.ok(Buffer.byteLength(JSON.stringify([concept,decision]))>1024);
+ const r=await federatedRecall({domains:['alpha'],query:'fixture',max_tokens:256},catalog,async()=>checkedRecall({ok:true,domain:'alpha',result:local('alpha',[concept,decision])},'alpha',256));
+ assert.deepEqual(r.groups[0].items,[decision]);assert.equal(r.knownOmissions,1);
+});
+test('F08: reject mismatched historical revision or time even with valid internal item schema',async()=>{
+ const h=local('alpha');const request={domains:['alpha'],query:'fixture',max_tokens:3000};
+ for(const [selector,reply] of [[{at_commit:'c'+'b'.repeat(64)},h],[{at_commit:h.graphCommitId},{...h,asOf:{commitId:'c'+'b'.repeat(64)}}],[{at_time_micros:1001},{...h,asOf:{time:'1970-01-01T00:00:00.001Z',timeMicros:1002}}]]){
+  const result=await federatedRecall({...request,...selector},catalog,async()=>checkedRecall({ok:true,domain:'alpha',result:reply},'alpha'));
+  assert.equal(result.complete,false);assert.equal(result.groups[0].error.code,'BAD_DOMAIN_RESPONSE');
+ }
+ const valid=await federatedRecall({...request,at_commit:h.graphCommitId.slice(0,12),at_time_micros:1001},catalog,async()=>checkedRecall({ok:true,domain:'alpha',result:{...h,asOf:{commitId:h.graphCommitId,time:'1970-01-01T00:00:00.001Z',timeMicros:1001}}},'alpha'));
+ assert.equal(valid.complete,true);
+});
+
+test('F03: configured domain admission limit refuses an oversized wildcard before any graph request',async()=>{
+ const {recallDomainLimit}=await import('../src/federated.ts');assert.equal(recallDomainLimit(),32);assert.equal(recallDomainLimit('2'),2);
+ for(const value of ['0','33','4.5','unlimited'])assert.throws(()=>recallDomainLimit(value),{code:'RECALL_CONFIG'});
+ await assert.rejects(federatedRecall(req,catalog,async()=>assert.fail('dispatch must not run'),1000,undefined,2),{code:'RECALL_DOMAIN_LIMIT'});
+ const r=await federatedRecall({...req,domains:['alpha','beta']},catalog,async name=>local(name),1000,undefined,2);assert.equal(r.complete,true);
 });

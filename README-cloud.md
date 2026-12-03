@@ -1,10 +1,10 @@
 # OSG Cloud
 
-**Experimental cloud branch | v0.1.10 | 2026-12-02**
+**Experimental cloud branch | v0.1.11 | 2026-12-03**
 
 OSG Cloud exposes OmniSpatialGraph as a single-owner, authenticated remote technical-memory service. It runs on one Cloudflare Worker and one isolated SQLite-backed Durable Object per knowledge domain, plus a small registry Durable Object. It preserves canonical GraphPort, row format, hashes, commit IDs and temporal queries. It does not execute Orbiter/SpaceXpanse physics, transfer splat assets or replace native ChatGPT memory.
 
-**Status:** corrected full-source archive, based on the supplied v0.1.9 codebase and compared against v0.1.7. See [current audit and evidence](docs/AUDIT-v0.1.10.md), [scope](docs/SCOPE-v0.1.10.md) and [validation](docs/VALIDATION.md). Local component results are not production acceptance.
+**Status:** uncommitted v0.1.11 corrective candidate against committed v0.1.10. The [current checkout handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-03) records fresh validation and the unresolved full-typecheck blocker. The [archive audit](docs/AUDIT-v0.1.11.md) and [scope](docs/SCOPE-v0.1.11.md) retain their supplied-artifact context; local results are not production acceptance.
 
 ## 1. Build from the repository root
 
@@ -33,7 +33,7 @@ Or run `npm run release:check` to execute these local release gates together, wi
 - A durable SQLite `GraphPort` with immutable element/commit rows and transactional HEAD CAS. A losing writer inserts nothing.
 - Credential-like text is refused rather than stored: API keys and passwords, wallet private keys (WIF, `xprv`), Nostr `nsec`, seed phrases and key-like tokens. History is permanent, so keep real secrets out regardless.
 - Capacity per domain: 20,000 rows and 12 MiB; the number of memories varies with row sizes and links. Writes then fail with `CAPACITY`; there is no remote import, so plan an export and a new domain before that.
-- Topics shard automatically (`memory:concept:<topic>`, `<topic>~2`, ...) so busy topics keep linking.
+- Topics shard automatically (`memory:concept:<topic>`, `<topic>~2`, ...); exact concept recall includes logical siblings and explicit concept links use the same allocation policy.
 - Existing OSG lexical search, typed graph expansion, temporal snapshots and provenance. One candidate retrieval pass per selected domain; independent 64-item/96-KiB transport limits and one final global item budget. Explicit lexical-cap and known-omission metadata.
 - Cloud episode ingestion with stable named topics, exact entity links, authenticated pseudonymous actors, explicit expected HEAD and durable idempotency keys.
 - Hypothesis-only agent writes; no approval, policy mutation, raw source ingestion, arbitrary SQL or deletion tools.
@@ -76,7 +76,7 @@ printf '{"domains":["openspex"],"query":"ROD DB architecture"}' | node client/os
 printf '{"domains":"*","query":"robot navigation","max_tokens":3000}' | node client/osg-cloud.mjs recall -
 ```
 
-Each selected domain receives the full candidate budget, while the combined response is packed once into the global budget. Initial recall and successor lookups share one verified row snapshot per domain; upstream in-memory reconstruction remains. All ordinary operations require registry readiness before dispatch. Results are grouped by domain and revision. `complete` describes whether all selected domains answered, not exhaustive recall. The global estimated item budget excludes bounded status/revision metadata; no atomic multi-domain snapshot or cross-domain edge traversal is claimed.
+Each selected domain has independent 64-item/96-KiB candidate transport limits, with each item bounded by the requested final budget; the combined response is packed once into that global budget. One selected state per domain resolves historical lexical matches to distinct current identities before the seed cap. Episode-priority packing preserves remembered decisions. Technical terms such as C++, C#, 3D and R are searchable in candidate mode. Set `OSG_MAX_RECALL_DOMAINS` to an explicit integer 1–32 to cap a request; default 32. Over-limit requests fail rather than silently dropping domains. All ordinary operations require registry readiness before dispatch. Results are grouped by domain and revision. `complete` describes whether all selected domains answered, not exhaustive recall. The global estimated item budget excludes bounded status/revision metadata; no atomic multi-domain snapshot or cross-domain edge traversal is claimed.
 
 ### Remote ChatGPT acceptance
 
@@ -88,7 +88,7 @@ Run the cross-conversation test in `docs/VALIDATION.md` with a synthetic marker 
 
 `/healthz` is public liveness only; it does not read or create a memory graph. `/api/v1/status` and `/api/v1/verify` are authenticated readiness/integrity checks. `node client/osg-cloud.mjs <operation> [args.json|-]` accepts an origin and token via environment variables, and uses `domain` for single-graph operations, `domains` (array or `"*"`) for recall, and no routing field for catalogue operations. `OSG_CLOUD_DOMAIN` is an explicit CLI convenience, not a server default. `node scripts/smoke.mjs` defaults to read-only.
 
-Export verified snapshots per domain regularly to operator-controlled encrypted storage. The exported JSON includes private technical history. Do not send it to public repos, ROD, public object storage or unreviewed AI systems. Remote import is unconditionally disabled in v0.1.5, including for administrators; the private adapter import primitive remains only for compatibility tests. Cloud history is append-only; do not put sensitive personal data or secrets in this MVP. Supersession does not erase.
+Export verified snapshots per domain regularly to operator-controlled encrypted storage. The exported JSON includes private technical history. Do not send it to public repos, ROD, public object storage or unreviewed AI systems. Remote import remains unconditionally disabled, including for administrators; the private adapter import primitive remains only for offline compatibility and recovery tests. See [recovery](docs/RECOVERY.md). Writes and idempotent write acknowledgements require fresh durable verification; warm reads reuse verified state under exclusive DO ownership. Cloud history is append-only; do not put sensitive personal data or secrets in this MVP. Supersession does not erase.
 
 ## 5. License and evidence
 

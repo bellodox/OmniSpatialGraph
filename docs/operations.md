@@ -2,7 +2,7 @@
 
 ## Checkout and validation
 
-> **Cloud branch override:** Root metadata targets private OSG Cloud 0.1.9 on Node 24, not the original publishable CLI package. Root/nested core staging is repaired. Retained CLI/indexing/storage sources use the explicit legacy build and declared development dependencies; cloud bundling remains separate. Consult the designated [current cloud handoff](VALIDATION.md#current-checkout-analysis--2026-12-02) for attributed checks, historical failures and pending final reviews. Local repository OSG memory remains separate from the remote domain service. Do not rebuild, reinstall or write memory merely to inspect documentation.
+> **Cloud branch override:** Root metadata targets private OSG Cloud 0.1.11 on Node 24, not the original publishable CLI package. Core staging verifies six pinned upstream files and one exact retrieval derivative. Retained CLI/indexing/storage sources use the explicit legacy build and declared development dependencies; cloud bundling remains separate. Consult the designated [current cloud handoff](VALIDATION.md#current-checkout-analysis--2026-12-03) for fresh validation, the unresolved typecheck blocker and historical review boundaries. Local repository OSG memory remains separate from the remote domain service. Do not rebuild, reinstall or write memory merely to inspect documentation.
 
 Use [installation/development commands](../README.md#install) on Node 24 for this cloud checkout, lifecycle scripts disabled and optional natives retained. The legacy build compiles CLI/indexing/storage; the cloud build creates a Worker dry-run bundle. Invoke the [public worker launcher](../packages/cli/src/public.ts:57), not the internal backend, for CLI diagnostic isolation.
 

@@ -7,8 +7,9 @@ import { headView } from '../.generated/packages/core/src/state.js';
 import { containsSecret } from './secrets.ts';
 import { CloudError } from './errors.ts';
 import type { RememberInput } from './schemas.ts';
+import { topicLinks } from './topic-links.ts';
+export { TOPIC_SHARD_EDGES } from './topic-links.ts';
 const unique=(values:string[])=>[...new Set(values)].sort();
-export const TOPIC_SHARD_EDGES=50;
 const CLOUD_ACTOR=/^agent:cloud:[0-9a-f]{32}$/;
 const propsOf=(r:GraphRow)=>JSON.parse(r.props??'{}') as Record<string,unknown>;
 const checkedText=(s:string)=>{
@@ -41,22 +42,8 @@ export async function recordMemory(store:GraphPort,input:RememberInput,actor:str
   const node=(element_id:string,kind:string,props:Record<string,unknown>):Proposal=>({element_id,kind,op:'assert',status:'hypothesis',src:null,dst:null,predicate:null,extent:null,props,source_hash:null,valid_from:time,valid_to:null,observed_at:time});
   const edge=(kind:string,dst:string):Proposal=>({element_id:`agent:edge:${kind}|${episodeId}|${dst}`,kind,op:'assert',status:'hypothesis',src:episodeId,dst,predicate:kind,extent:null,props:null,source_hash:null,valid_from:time,valid_to:null,observed_at:time});
   const proposals:Proposal[]=[];
-  const resolved=new Set<string>();
-  for(const id of entities){const row=view.state.get(id);if(!row||row.src)throw new CloudError('UNRESOLVED_ENTITY','An entity ID was not found or is an edge. Recall exact IDs before linking.',409);resolved.add(id);}
-  // The upstream expansion skips any node with more than 60 neighbours, so a busy topic would
-  // stop linking its episodes. A topic is therefore a series of shard nodes with the same name
-  // and tag: memory:concept:<topic>, then memory:concept:<topic>~2 and so on, each taking at most
-  // TOPIC_SHARD_EDGES episodes. Name matches reach every shard; expansion works inside each.
-  const linked=new Map<string,number>();
-  for(const r of view.state.values())if(r.src&&r.kind==='about')linked.set(r.dst!,(linked.get(r.dst!)??0)+1);
-  for(const topic of topics){
-    let id=`memory:concept:${topic}`;
-    for(let shard=2;view.state.has(id)&&(linked.get(id)??0)>=TOPIC_SHARD_EDGES;shard++)id=`memory:concept:${topic}~${shard}`;
-    const row=view.state.get(id);
-    if(row&&(row.kind!=='concept'||row.src))throw new CloudError('TOPIC_COLLISION','Topic ID conflicts with existing graph state.',409);
-    if(!row)proposals.push(node(id,'concept',{name:topic,tags:[topic]}));
-    resolved.add(id);
-  }
+  const {links,created}=topicLinks(view.state,entities,topics);
+  for(const {id,topic} of created)proposals.push(node(id,'concept',{name:topic,tags:[topic]}));
   for(const id of supersedes){
     const row=view.state.get(id);
     if(!row||row.kind!=='episode'||row.status!=='hypothesis'||row.op!=='assert'||row.src||id===episodeId)throw new CloudError('UNRESOLVED_SUPERSEDES','Only a current hypothesis episode can be superseded.',409);
@@ -64,7 +51,6 @@ export async function recordMemory(store:GraphPort,input:RememberInput,actor:str
       if(r.kind==='episode'&&r.status==='hypothesis'&&r.op==='assert'&&!r.src){const list=propsOf(r).supersedes;if(Array.isArray(list)&&list.includes(id))throw new CloudError('ALREADY_SUPERSEDED','An episode already has a successor; recall and review that successor.',409);}
     }
   }
-  const links=[...resolved].sort();
   const anchors=links.flatMap(id=>{const r=view.state.get(id);if(!r)return [];const body=propsOf(r).bodyHash;return r.source_hash||typeof body==='string'?[{entity:id,sourceHash:r.source_hash,bodyHash:typeof body==='string'?body:null}]:[];});
   // Keep the upstream retrieval shape (task/decision/outcome/entities/tags/anchors/supersedes).
   // source_ref is a user-supplied label, NOT verified evidence or permission.

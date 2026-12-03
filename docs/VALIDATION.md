@@ -1,12 +1,38 @@
 # Validation and handoff
 
-## Current v0.1.10 source archive
+## Current checkout analysis — 2026-12-03
 
-The [v0.1.10 corrective audit](AUDIT-v0.1.10.md) and its validation logs supersede the earlier current-checkout assessments below. Those records are retained as historical attributed evidence, not proof for this changed source tree. No remote deployment, Git commit or formal gate acceptance is claimed.
+This section owns current checkout status. Baseline: **cloud-cf-adapter**, HEAD **67e1af4640d44b115721358f7f3bdc25f07c6b07** (committed v0.1.10). The uncommitted v0.1.11 changes and new files are a corrective candidate, not a released version. The [archive audit](AUDIT-v0.1.11.md), [scope](SCOPE-v0.1.11.md) and supplied logs describe a different, Node 22 offline validation environment; their selected-source checks do not override the fresh installed-dependency results below. Earlier OSG findings against 883aae2 remain historical evidence, not current source or approval.
+
+### Verified changes against v0.1.10
+
+- [Candidate retrieval](../packages/core/src/retrieval.ts) chooses the strongest historical match per terminal successor identity before the 24-seed cap; it reports raw and distinct lexical counts separately. Candidate-mode technical tokenization is used consistently for prefiltering/scoring. Exact canonical topic selectors include logical siblings in the selected revision. Ordinary local mode remains distinct; own-property relationship-weight lookup also applies there.
+- Both intermediate candidate transport and [global federation](../src/federated.ts) prioritize episodes using a 45% reservation policy, then fill remaining capacity. Existing 64-item/96-KiB per-domain bounds and one final item-array budget remain; reservations do not guarantee that any particular item fits. Federation reuses measured serialized sizes, validates historical selectors including exact microseconds, and rejects requests exceeding the configured admission limit (default 32) rather than silently dropping domains. Parallel fanout remains four.
+- [Verified storage](../src/verified-store.ts) reloads and verifies durable rows before every publication. [Service writes](../src/service.ts) check HEAD and reverify idempotent acknowledgements. Warm reads still use immutable instance-cached rows under exclusive ownership. Publication reload drops the prior cached head projection; the previous warm-write performance claim does not apply. This is not protection against out-of-band mutation between verification and CAS.
+- [Topic allocation](../src/topic-links.ts) routes explicit concept links and named topics through the same shard policy. [Cloud history](../src/history.ts) adds lifecycle status and successor identity without redefining the existing assertion-current flag. New [offline recovery tests](../tests/upgrade-regression.test.ts) exercise fresh SQLite import, not a public restoration API; [operator recovery](RECOVERY.md) keeps remote PITR and actual deployment recovery explicitly unverified.
+- The [manifest](../package.json) advances private metadata to 0.1.11 and includes previously omitted boundary/integration tests in the full legacy command. [Local Worker tests](../tests/local-worker.test.mjs) add authenticated modern/legacy MCP fixtures, but were not executed here. No graph schema, canonical hashing, public import, new service or dependency version is introduced. Existing checksum inventories were not regenerated or certified by this task.
+
+### Fresh validation in this checkout
+
+Windows 10, Node **24.14.1**, existing installed dependencies only. No installation, dependency upgrade, code repair, commit, push or deployment was performed.
+
+| Check | Result and boundary |
+| --- | --- |
+| Default cloud suite | **Exit 0: 124 pass / 0 fail / 0 skip**: 24 staging/dependency, 50 storage/client/routing, 50 core/auth/cache/retrieval/recovery tests. The last group took about 481 seconds; this is test-run duration, not a throughput benchmark. |
+| Core preparation | Succeeded during both checks: seven approved staged files, including one retrieval derivative; Git ancestry verified against this checkout. |
+| Full cloud typecheck | **Exit 2: 13 TS2339 errors** in [service](../src/service.ts:33), [retrieval tests](../tests/retrieval.test.ts:19), [additional retrieval assertions](../tests/retrieval.test.ts:73) and [upgrade tests](../tests/upgrade-regression.test.ts:40). The inferred retrieval return union includes ordinary results without candidate-only properties; current accesses are not narrowed to a type TypeScript accepts. The earlier v0.1.10 typing blocker persists. |
+| Protected specification | SHA-256 **f57e067b244c36446973e3f9767b087bb3d504cf406b7f8ae2cb7fb50605b9e3**, unchanged during this task; no Git diff. |
+| Not executed | Clean installation, complete release helper, full retained local suite, native adapter parity, Worker build/runtime, dependency audit, remote OAuth/ChatGPT/Claude, PITR, production load and performance. Prior bounded reviews do not approve this changed tree. |
+
+**Release blocker:** passing runtime tests do not establish a typecheck-clean build. A separately authorized implementation task must correct the retrieval result contract/caller narrowing and rerun affected checks. No assertion suppression or application repair was made during this documentation/memory update. Archive benchmark timings exclude graph reads, authentication and actual Worker execution; they are not current deployment or free-plan guarantees.
+
+## Historical v0.1.11 source-archive evidence
+
+The [v0.1.11 corrective audit](AUDIT-v0.1.11.md) and its supplied validation logs retain their original environment, substitutions, skips and unverified gates. No remote deployment, Git commit or formal gate acceptance is claimed.
 
 ## Current checkout analysis — 2026-12-02
 
-This is the designated current handoff for parent final reviews. The current bounded CI repair is recorded below. The earlier repair handoff against **1151d9812917f974313718a9832b5726d7905305** is historical: those repairs are now committed in **52a8b30c0ad30f54a093c2a0e4dccfadbb7da372**. The earlier analysis against **5b5b24717f949c415bb1b6c8dbf58372731d1629** correctly recorded broken staging at that time, not the current verdict. Read-only OSG context reports graph branch **main** and an episode anchored to the earlier cloud revision; it does not establish current source freshness. No OSG writes were performed by this documentation task; parent owns final persistence.
+**Historical section; heading retained for incoming links.** The 2026-12-03 section above owns current status. This was the designated handoff for the earlier parent final reviews. The current bounded CI repair is recorded below. The earlier repair handoff against **1151d9812917f974313718a9832b5726d7905305** is historical: those repairs are now committed in **52a8b30c0ad30f54a093c2a0e4dccfadbb7da372**. The earlier analysis against **5b5b24717f949c415bb1b6c8dbf58372731d1629** correctly recorded broken staging at that time, not the current verdict. Read-only OSG context reports graph branch **main** and an episode anchored to the earlier cloud revision; it does not establish current source freshness. No OSG writes were performed by this documentation task; parent owns final persistence.
 
 ### Bounded Cloudflare CI staging repair — 2026-12-02
 

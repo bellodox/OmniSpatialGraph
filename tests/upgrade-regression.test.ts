@@ -47,3 +47,16 @@ test('generic custom kinds and non-memory tag objects retain canonical graph beh
   const result=await context(store,'alloymarker',3000,async()=>true,undefined,{candidates:candidateLimits(3000),now:0});assert.equal(result.items[0].elementId,'phys:object:material');verify(await store.rows());
  }finally{driver.close();}
 });
+test('verified snapshot export restores exact committed rows into disposable empty SQLite',async()=>{
+ const a=open(),b=open();try{
+  const first=await commit(a.store,[proposal('recovery-one')],'fixture');
+  const second=await commit(a.store,[proposal('recovery-two')],'fixture');
+  const rows=await a.port.rows(),head=await a.port.head('main');assert.equal(head,second.commitId);
+  const bad=structuredClone(rows);bad.find(r=>r.row_type==='elem')!.props='{"name":"corrupted"}';
+  assert.throws(()=>verifySnapshot({head:head!,rows:bad}));assert.equal(await b.port.head('main'),'ROOT');
+  b.port.importEmpty(verifySnapshot({head:head!,rows}));
+  assert.deepEqual(await b.port.rows(),rows);assert.equal(await b.port.head('main'),head);verify(await b.port.rows());
+  assert.deepEqual(await context(a.port,'recovery-one',3000,async()=>true,undefined,{atCommit:first.commitId,now:0}),await context(b.port,'recovery-one',3000,async()=>true,undefined,{atCommit:first.commitId,now:0}));
+  assert.throws(()=>b.port.importEmpty(rows),{code:'NOT_EMPTY'});
+ }finally{a.driver.close();b.driver.close();}
+});

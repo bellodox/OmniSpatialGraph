@@ -1,6 +1,6 @@
 # OmniSpatialGraph (osg)
 
-> **Cloud branch — 2026-12-02:** The root [manifest](package.json) declares private OSG Cloud 0.1.10 on Node 24. Start with the [cloud guide](README-cloud.md) and [current audit](docs/AUDIT-v0.1.10.md). This is a full-source archive, not proof of Git ancestry or remote acceptance. The local CLI guide below applies to retained sources via `npm run build:legacy`; the cloud build uses a staged portable core.
+> **Cloud branch — 2026-12-03:** The root [manifest](package.json) declares private OSG Cloud 0.1.11 on Node 24. Start with the [cloud guide](README-cloud.md) and [current checkout handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-03); the [archive audit](docs/AUDIT-v0.1.11.md) retains separately attributed evidence. The uncommitted corrective tree is not typecheck-clean; archive evidence is not release or remote acceptance. The local CLI guide below applies to retained sources via `npm run build:legacy`; the cloud build uses a staged portable core.
 
 Experimental temporal-world API for simultaneous simulation, browser and agent clients: [design, API and limits](docs/experimental-live-world.md).
 

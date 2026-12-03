@@ -32,9 +32,9 @@
   },
   "reviewedFiles": {
     "packages/core/src/retrieval.ts": {
-      "sha256": "451c36d6b673c467c13827866543b641e6d2ddb84c22298613873a56114981ac",
-      "crlfSha256": "a838c1ead0f83fa0219a603f3518cb916342da8ea48bfaba7b0f716c5bc7e052",
-      "reason": "Restore v0.1.7 opt-in candidate mode; count lexical matches before seed cap and tolerate non-memory tags."
+      "sha256": "3693a89712c8b752ad9838af80e3d95a53427f56de4f4c8e78656f86a9deb6da",
+      "crlfSha256": "30940cddabb14d366945383d364fba076949f004af318f4e1451ba446d35de1f",
+      "reason": "v0.1.11: distinct terminal seeds, technical vocabulary, logical topic selection, precise valid time, safe edge weights; local defaults retained except safe generic weights."
     }
   }
 }

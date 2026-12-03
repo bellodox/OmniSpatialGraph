@@ -10,10 +10,11 @@ import { VerifiedStore } from './verified-store.ts';
 import { schemas,mcpSchemas,domainsSchema,createDomainSchema,federatedRecallTool } from './schemas.ts';
 import { resolveDomain,forwardDomain,forwardReadyDomain,forwardRegistry,requireDomain,checkedCatalogue,REGISTRY_NAME,type DomainRecord } from './domains.ts';
 import { DomainRegistry } from './registry.ts';
-import { federatedRecall,checkedRecall,withDeadline } from './federated.ts';
+import { federatedRecall,checkedRecall,withDeadline,recallDomainLimit } from './federated.ts';
 import { containsSecret } from './secrets.ts';
 import { boundedBytes,readJson,json,isOperation,isGraphOperation,scopeFor,requireScope,readOperations,writeOperations,MAX_INPUT_BYTES,requireActiveRequest,type Operation,type GraphOperation } from './http.ts';
 export interface Env extends AuthEnv {
+  OSG_MAX_RECALL_DOMAINS?:string;
   OSG_MEMORY:DurableObjectNamespace<OsgMemory>;
   OSG_REGISTRY:DurableObjectNamespace<OsgRegistry>;
 }
@@ -141,7 +142,7 @@ async function invoke(env:Env,principal:Principal,op:Operation,body:unknown,sign
       const value=await response.json() as {error?:{code?:string;message?:string}};
       if(!response.ok)throw new CloudError(value.error?.code??'DOMAIN_FAILED',value.error?.message??'Domain recall failed.',response.status);
       return checkedRecall(value,domain,args.max_tokens);
-    },undefined,signal);
+    },undefined,signal,recallDomainLimit(env.OSG_MAX_RECALL_DOMAINS));
     // Partial results are usable, but complete=false explicitly identifies failures.
     const allFailed=result.groups.length>0&&result.groups.every(g=>g.status==='error');
     return json(allFailed?{ok:false,error:{code:'RECALL_FAILED',message:'No selected domain could be queried.'},result}:{ok:true,result},allFailed?503:200);
@@ -153,7 +154,7 @@ async function invoke(env:Env,principal:Principal,op:Operation,body:unknown,sign
   return forwardReadyDomain(env.OSG_MEMORY,{...route,body:validated.data},op,principal.actor,catalog,signal);
 }
 function mcpServer(env:Env,principal:Principal,signal:AbortSignal){
-  const server=new McpServer({name:'OSG Cloud',version:'0.1.10'});
+  const server=new McpServer({name:'OSG Cloud',version:'0.1.11'});
   for(const op of operationsForMcp){
     // Domain creation is offered only to a principal that may perform it.
     if(op==='create_domain'&&!principal.scopes.has('osg:admin'))continue;
@@ -178,7 +179,7 @@ function mcpServer(env:Env,principal:Principal,signal:AbortSignal){
 export default {
   async fetch(request:Request,env:Env,ctx:ExecutionContext):Promise<Response>{
     const url=new URL(request.url);const path=url.pathname;
-    if(path==='/healthz'&&request.method==='GET')return json({service:'osg-cloud',version:'0.1.10',liveness:true});
+    if(path==='/healthz'&&request.method==='GET')return json({service:'osg-cloud',version:'0.1.11',liveness:true});
     if((path==='/.well-known/oauth-protected-resource'||path==='/.well-known/oauth-protected-resource/mcp')&&request.method==='GET'){
       try{return json(protectedMetadata(env));}catch(error){return errorResponse(error);}
     }

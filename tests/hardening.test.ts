@@ -49,7 +49,7 @@ test('a Nostr secret key is refused before any write and never reaches the graph
 });
 
 // --- Verified cache ---------------------------------------------------------------------
-test('a long-lived store reads SQLite once, then serves recall and writes from verified memory',async()=>{
+test('warm recalls reuse verified memory; publication and explicit verify re-read durable rows',async()=>{
  const {driver,port,store}=setup();try{
   let reads=0;const original=port.rows.bind(port);port.rows=async()=>{reads++;return original();};
   const first=await call(store,'remember',base);
@@ -57,10 +57,10 @@ test('a long-lived store reads SQLite once, then serves recall and writes from v
   const second=await call(store,'remember',{...base,expected_head:first.commitId,idempotency_key:'hardening-key-003',task:'second task'});
   const found=await call(store,'recall',{query:'second task',max_tokens:3000});
   assert.ok(found.items.some((i:any)=>i.elementId===second.episodeId));
-  assert.equal(reads,1,'only the cold load may scan SQLite');
+  assert.equal(reads,3,'cold load and one fresh verification per publication; warm recall does not scan');
   const byKey=(a:any,b:any)=>a.row_key<b.row_key?-1:1;
   assert.deepEqual((await store.rows()).sort(byKey),(await original()).sort(byKey),'cache must equal storage after writes');
-  assert.equal((await call(store,'verify',{})).valid,true);assert.equal(reads,2,'verify always re-reads storage');
+  assert.equal((await call(store,'verify',{})).valid,true);assert.equal(reads,4,'verify always re-reads storage');
  }finally{driver.close();}
 });
 test('explicit verify detects tampering the cache cannot see, and then fails closed',async()=>{
@@ -177,4 +177,22 @@ test('the incrementally maintained head view equals a full rebuild after writes 
   assert.equal(snapshot(await port.rows(),rebuilt.head).state.size,maintained.state.size);
   // A cold instance over the same storage agrees too.
   const cold=new VerifiedStore(port,verifySnapshot);assert.equal((await cold.view()).state.size,maintained.state.size);
+});
+
+test('F05: explicit concept links use the same shard allocation as topics',async()=>{
+ const {driver,store}=setup();try{
+  let head='ROOT';const root='memory:concept:explicit-topic';
+  for(let i=0;i<TOPIC_SHARD_EDGES;i++){
+   const result=await call(store,'remember',{...base,expected_head:head,idempotency_key:'explicit-link-'+String(i).padStart(6,'0'),topics:i===0?['explicit-topic']:[],entities:i===0?[]:[root]});head=result.commitId;
+  }
+  const next=await call(store,'remember',{...base,expected_head:head,idempotency_key:'explicit-link-overflow',topics:['explicit-topic'],entities:[root]});
+  const edges=(await store.rows()).filter(r=>r.kind==='about');assert.equal(edges.filter(r=>r.dst===root).length,TOPIC_SHARD_EDGES);assert.equal(edges.filter(r=>r.src===next.episodeId).length,1);assert.equal(edges.find(r=>r.src===next.episodeId)?.dst,root+'~2');
+ }finally{driver.close();}
+});
+test('F07: cloud history distinguishes asserted rows from superseded decisions at each revision',async()=>{
+ const {driver,store}=setup();try{
+  const first=await call(store,'remember',base);const second=await call(store,'supersede',{...base,expected_head:first.commitId,idempotency_key:'history-lifecycle-0002',supersedes:[first.episodeId]});
+  const old=await call(store,'history',{entity:first.episodeId,at_commit:first.commitId});assert.equal(old.current,true);assert.equal(old.lifecycleStatus,'current');
+  const current=await call(store,'history',{entity:first.episodeId});assert.equal(current.current,true);assert.equal(current.lifecycleStatus,'superseded');assert.equal(current.supersededBy,second.episodeId);
+ }finally{driver.close();}
 });

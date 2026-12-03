@@ -60,7 +60,7 @@ test('regression F02: ordinary direct and federated operations reject pending an
   assert.deepEqual(pending.groups.map(g=>g.error.code),['DOMAIN_INITIALIZING','UNKNOWN_DOMAIN']);assert.equal(dispatches,0);
   await registry.create('research','test',init,async()=>{});
   assert.equal((await (await call('research','status')).json()).head,'ROOT');assert.equal(dispatches,1);
-  const ready=await federatedRecall({domains:['research'],query:'test',max_tokens:256},registry.list(),async()=>({graphCommitId:'ROOT',items:[],omittedCandidates:0,possiblyTruncated:false,lexicalMatches:0,lexicalSeedLimitReached:false,seedLimit:24}));
+  const ready=await federatedRecall({domains:['research'],query:'test',max_tokens:256},registry.list(),async()=>({graphCommitId:'ROOT',items:[],omittedCandidates:0,possiblyTruncated:false,lexicalMatches:0,distinctLexicalMatches:0,lexicalSeedLimitReached:false,seedLimit:24}));
   assert.equal(ready.complete,true);
  }finally{db.close();graph.close();}
 });

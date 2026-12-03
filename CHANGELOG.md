@@ -1,8 +1,19 @@
 # Changelog
 
-Notable changes, not a test transcript. The current cloud-branch root manifest declares private **osg-cloud 0.1.10**; earlier entries describe the local **0.1.0-prototype.0** prototype. No release or formal G0–G6 acceptance is claimed. Current cloud evidence lives in [validation](docs/VALIDATION.md#current-checkout-analysis--2026-12-02); historical local proof and review boundaries remain in the [prototype handoff](docs/public-prototype.md).
+Notable changes, not a test transcript. The current cloud-branch root manifest declares private **osg-cloud 0.1.11**; earlier entries describe the local **0.1.0-prototype.0** prototype. No release or formal G0–G6 acceptance is claimed. Current cloud evidence lives in the [checkout handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-03); historical local proof and review boundaries remain in the [prototype handoff](docs/public-prototype.md).
 
 ## [Unreleased]
+
+### Checkout reconciliation — 2026-12-03
+
+- Reconcile the uncommitted v0.1.11 candidate against committed v0.1.10 (67e1af4), distinguishing supplied archive evidence from fresh installed-dependency checks. Correct documentation routing, candidate limits and head-projection/write-verification explanations. The [current handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-03) owns test results and the persisting typecheck blocker; no application repair or release is claimed.
+
+### OSG Cloud 0.1.11 — 2026-12-03
+
+- Select distinct terminal identities before the lexical seed cap, preserve technical terms and resolve exact topic selectors across logical shards. Restore episode priority at intermediate and final packing stages.
+- Fresh durable verification before publication and idempotent acknowledgement; preserve warm read caching. Validate historical response selectors and exact microseconds; report episode lifecycle and handle generic relationship weights safely.
+- Reuse serialized candidate sizes, add optional explicit recall-domain admission bound, cover previously omitted CLI tests and add an authenticated MCP runtime fixture. Actual runtime remains an acceptance gate.
+- Add offline snapshot restoration regression and operator recovery procedure; no public import, schema, auth or dependency changes. See [audit](docs/AUDIT-v0.1.11.md).
 
 ### OSG Cloud 0.1.10 — 2026-12-02
 
@@ -33,11 +44,11 @@ Notable changes, not a test transcript. The current cloud-branch root manifest d
 
 ### Cloud branch working tree — 2026-12-02
 
-- Bounded CI staging repair verifies seven pinned Git-blob hashes offline, canonicalizes exact whole-file CRLF inputs and distinguishes content equality from Git ancestry without fetches or overrides. Git-boundary failures reject; staged-tree replacement includes rollback. See the [CI handoff](docs/VALIDATION.md#bounded-cloudflare-ci-staging-repair--2026-12-02) for local evidence, pending final reviews and unverified remote execution.
+- Bounded CI staging repair verifies seven pinned Git-blob hashes offline, canonicalizes exact whole-file CRLF inputs and distinguishes content equality from Git ancestry without fetches or overrides. Git-boundary failures reject; staged-tree replacement includes rollback. See the [CI handoff](docs/VALIDATION.md#bounded-cloudflare-ci-staging-repair--2026-12-02) for that repair's historical local evidence, completed bounded reviews and unverified remote execution.
 - Added experimental authenticated MCP/REST technical memory, isolated named SQLite graphs, a domain registry, federated recall, idempotent hypothesis writes, supersession, credential refusal and verified export. Remote import remains disabled; no deployment or security approval is claimed.
 - Root metadata remains the private cloud service package, not the original publishable CLI package. Restored a separate declared legacy dependency/build/test boundary for retained CLI/indexing/LanceDB sources, with emission disabled on compiler errors; default cloud tests do not run the entire retained upstream suite.
 - Repaired shared root/nested staging and offline-export source resolution while preserving pinned-core provenance checks. Verified-cache ownership/read isolation now uses deep copies; rejected CAS, storage errors and post-publication refresh failures invalidate cached rows without undoing a durable success.
-- Scoped Miniflare ws override to patched 8.23.0 for GHSA-37g9-w4hg-h9qr. Audit results are evidence, not security/licensing certification. The [current handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-02) owns independent test counts, install retry qualification, pending final reviews and remaining acceptance conditions. Historical failed-staging analysis and packaged benchmark claims remain distinguished from current evidence.
+- Scoped Miniflare ws override to patched 8.23.0 for GHSA-37g9-w4hg-h9qr. Audit results are evidence, not security/licensing certification. The [historical handoff](docs/VALIDATION.md#current-checkout-analysis--2026-12-02) retains historical independent test counts, install retry qualification, completed bounded reviews and remaining acceptance conditions. Historical failed-staging analysis and packaged benchmark claims remain distinguished from current evidence.
 
 ### Fixed
 

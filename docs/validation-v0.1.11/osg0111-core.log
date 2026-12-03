@@ -1,0 +1,163 @@
+TAP version 13
+# (node:4173) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:4173) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# Subtest: actual core A01: retain small candidate despite local total larger than final context
+ok 1 - actual core A01: retain small candidate despite local total larger than final context
+  ---
+  duration_ms: 22.565203
+  type: 'test'
+  ...
+# Subtest: actual core A02: resolve 12 disjoint old matches without successor retrieval calls, preserve temporal views
+ok 2 - actual core A02: resolve 12 disjoint old matches without successor retrieval calls, preserve temporal views
+  ---
+  duration_ms: 24.022478
+  type: 'test'
+  ...
+# Subtest: actual core resolves long transitive chains and deduplicates common terminal
+ok 3 - actual core resolves long transitive chains and deduplicates common terminal
+  ---
+  duration_ms: 4.878919
+  type: 'test'
+  ...
+# Subtest: actual core rejects cycles and ambiguous supersession instead of reporting current knowledge
+ok 4 - actual core rejects cycles and ambiguous supersession instead of reporting current knowledge
+  ---
+  duration_ms: 6.728125
+  type: 'test'
+  ...
+# Subtest: actual core enforces independent intermediate and individual UTF-8 bounds and reports omissions
+ok 5 - actual core enforces independent intermediate and individual UTF-8 bounds and reports omissions
+  ---
+  duration_ms: 37.182911
+  type: 'test'
+  ...
+# Subtest: F01: twenty-four obsolete lexical matches cannot exhaust distinct current seed slots
+ok 6 - F01: twenty-four obsolete lexical matches cannot exhaust distinct current seed slots
+  ---
+  duration_ms: 6.636944
+  type: 'test'
+  ...
+# Subtest: F06: symbolic and dimensional technical terms remain distinct
+ok 7 - F06: symbolic and dimensional technical terms remain distinct
+  ---
+  duration_ms: 13.788448
+  type: 'test'
+  ...
+# Subtest: F05: exact concept selector resolves sibling shards at selected revision
+ok 8 - F05: exact concept selector resolves sibling shards at selected revision
+  ---
+  duration_ms: 7.973912
+  type: 'test'
+  ...
+# Subtest: F09: preserve exact microsecond selection even inside one millisecond
+ok 9 - F09: preserve exact microsecond selection even inside one millisecond
+  ---
+  duration_ms: 3.889282
+  type: 'test'
+  ...
+# Subtest: F10: inherited object properties are not relationship weights
+ok 10 - F10: inherited object properties are not relationship weights
+  ---
+  duration_ms: 2.176517
+  type: 'test'
+  ...
+# Subtest: F05: explicit concept links and named topics deduplicate and allocate a nonfull shard
+ok 11 - F05: explicit concept links and named topics deduplicate and allocate a nonfull shard
+  ---
+  duration_ms: 40.725477
+  type: 'test'
+  ...
+# Subtest: F07: cloud episode history reports lifecycle at the selected revision without redefining current
+ok 12 - F07: cloud episode history reports lifecycle at the selected revision without redefining current
+  ---
+  duration_ms: 19.933667
+  type: 'test'
+  ...
+# (node:4174) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:4174) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# Subtest: cache head views are isolated and remain pinned across later commits
+ok 13 - cache head views are isolated and remain pinned across later commits
+  ---
+  duration_ms: 17.684046
+  type: 'test'
+  ...
+# Subtest: caller mutation after durable publish cannot change the cache payload
+ok 14 - caller mutation after durable publish cannot change the cache payload
+  ---
+  duration_ms: 8.973969
+  type: 'test'
+  ...
+# Subtest: status invalidates stale verified cache and rejects missing HEAD
+ok 15 - status invalidates stale verified cache and rejects missing HEAD
+  ---
+  duration_ms: 5.890714
+  type: 'test'
+  ...
+# Subtest: seed cap metadata counts lexical matches before the inherited 24-seed limit
+ok 16 - seed cap metadata counts lexical matches before the inherited 24-seed limit
+  ---
+  duration_ms: 22.338919
+  type: 'test'
+  ...
+# Subtest: generic custom kinds and non-memory tag objects retain canonical graph behavior
+ok 17 - generic custom kinds and non-memory tag objects retain canonical graph behavior
+  ---
+  duration_ms: 9.868822
+  type: 'test'
+  ...
+# Subtest: verified snapshot export restores exact committed rows into disposable empty SQLite
+ok 18 - verified snapshot export restores exact committed rows into disposable empty SQLite
+  ---
+  duration_ms: 16.842302
+  type: 'test'
+  ...
+# (node:4175) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:4175) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# Subtest: cached rows are immutable for every verified read method, including nested extent arrays
+ok 19 - cached rows are immutable for every verified read method, including nested extent arrays
+  ---
+  duration_ms: 18.714452
+  type: 'test'
+  ...
+# Subtest: accepted publication takes ownership of nested input values
+ok 20 - accepted publication takes ownership of nested input values
+  ---
+  duration_ms: 4.304362
+  type: 'test'
+  ...
+# Subtest: publication exceptions discard cached state even when storage committed before throwing
+ok 21 - publication exceptions discard cached state even when storage committed before throwing
+  ---
+  duration_ms: 12.354534
+  type: 'test'
+  ...
+# Subtest: cache refresh failure after durable publication still succeeds and reloads on the next read
+ok 22 - cache refresh failure after durable publication still succeeds and reloads on the next read
+  ---
+  duration_ms: 4.482251
+  type: 'test'
+  ...
+# Subtest: failed CAS drops an obsolete verified cache before the next read
+ok 23 - failed CAS drops an obsolete verified cache before the next read
+  ---
+  duration_ms: 8.772914
+  type: 'test'
+  ...
+# Subtest: F04: a warm verified cache cannot append to same-HEAD corrupted SQLite history
+ok 24 - F04: a warm verified cache cannot append to same-HEAD corrupted SQLite history
+  ---
+  duration_ms: 6.368472
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1026.705524

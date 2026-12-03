@@ -1,0 +1,5 @@
+# Corrective scope — v0.1.11
+
+Base: supplied prior v0.1.10 full codebase; corrective changes address F01–F13 of its independent audit. Preserve the existing nine MCP tools, dynamic domains, named isolated graphs, GraphPort, canonical hashes/rows, stateless handler, transactional SQLite CAS, credential filter, OAuth and REST-only machine-token authentication. No extra service, schema, auth change, public import, persistent search index or new dependency. Shared retrieval derivative is intentionally revised; normal local mode remains distinct (generic edge lookup safety also applies there).
+
+Decisions: strongest historical match per terminal identity rather than summed scores; 45% episode-first reservation; logical sibling lookup in selected state; fresh durable verification before publication/acknowledgement at the cost of warm-write throughput; optional explicit fanout admission limit defaulting to 32. No remote recovery promise. Full dependency-aware and runtime tests remain gates. See AUDIT-v0.1.11.md and RECOVERY.md.

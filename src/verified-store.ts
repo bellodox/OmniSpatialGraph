@@ -21,7 +21,7 @@ const push=<K>(map:Map<K,GraphRow[]>,key:K,row:GraphRow)=>{const list=map.get(ke
 // A GraphPort that verifies the whole graph once, keeps the verified rows in this
 // Durable Object instance's memory and then serves reads from them. The only write
 // path is publish(), which appends to the same SQLite store and then to the cache, so
-// the cache never diverges from storage. Any failure drops the cache and the next
+// the cache follows the exclusive writer. Warm reads are not fresh durable verification. Any failure drops the cache and the next
 // operation re-reads and re-verifies from SQLite. Nothing here is persisted or shared.
 // `reverify()` always re-reads SQLite, for the explicit verify and export operations.
 export class VerifiedStore implements GraphPort {
@@ -96,7 +96,8 @@ export class VerifiedStore implements GraphPort {
     // Capture and validate exactly the batch that will be durably published BEFORE any await.
     // The cached rows and SQLite payload derive from the same owned immutable values.
     const written=values.map(row=>freezeRow(structuredClone(checkedRow(row))));
-    await this.ensure();
+    // A cached HEAD alone cannot detect same-HEAD durable corruption. Verify before publication.
+    await this.load();
     let accepted:boolean;
     try{accepted=await this.inner.publish(written.slice(),expectedHead);}
     catch(error){this.drop();throw error;}

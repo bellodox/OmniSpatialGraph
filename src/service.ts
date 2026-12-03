@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { GraphRow } from '../.generated/packages/contracts/src/index.js';
 import { context } from '../.generated/packages/core/src/retrieval.js';
-import { history, diff } from '../.generated/packages/core/src/memory.js';
+import { diff } from '../.generated/packages/core/src/memory.js';
 import { SQLiteGraphPort } from '../packages/storage-cloudflare/src/index.ts';
 import { recordMemory } from './memory.ts';
+import { cloudHistory } from './history.ts';
 import { schemas } from './schemas.ts';
 import type { GraphOperation } from './http.ts';
 import { CloudError } from './errors.ts';
@@ -33,11 +34,11 @@ export async function execute(source:SQLiteGraphPort|VerifiedStore,op:GraphOpera
       result={...candidates,recallMode:'current-at-selected-revision',possiblyTruncated:candidates.lexicalSeedLimitReached||candidates.omittedCandidates>0,seedLimit:CORE_SEED_LIMIT,exhaustive:false};
       break;
     }
-    case 'history': {const v=parsed(schemas.history,body);result=await history(store,v.entity,v.at_commit);break;}
+    case 'history': {const v=parsed(schemas.history,body);result=await cloudHistory(store,v.entity,v.at_commit);break;}
     case 'diff': {const v=parsed(schemas.diff,body);result=await diff(store,v.from,v.to);break;}
     case 'verify': {parsed(schemas.verify,body);const {head,rows}=await store.reverify();result={graphCommitId:head,commits:rows.filter(r=>r.row_type==='commit').length,elements:rows.filter(r=>r.row_type==='elem').length,valid:true};break;}
-    case 'remember': {const v=parsed(schemas.remember,body);result=await recordMemory(store,v,actor,await store.view());break;}
-    case 'supersede': {const v=parsed(schemas.supersede,body);result=await recordMemory(store,v,actor,await store.view());break;}
+    case 'remember': {const v=parsed(schemas.remember,body);await store.quickHead();const written=await recordMemory(store,v,actor,await store.view());if(written.idempotent)await store.reverify();result=written;break;}
+    case 'supersede': {const v=parsed(schemas.supersede,body);await store.quickHead();const written=await recordMemory(store,v,actor,await store.view());if(written.idempotent)await store.reverify();result=written;break;}
     case 'export': {parsed(schemas.export,body);const {head,rows}=await store.reverify();return {format:'osg-cloud-snapshot-v1',head,rows};}
     case 'import': throw new CloudError('IMPORT_DISABLED','Snapshot import is disabled pending semantic validation.',403);
     default: throw new CloudError('NO_OPERATION','Unknown operation.',404);

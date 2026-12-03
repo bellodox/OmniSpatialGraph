@@ -81,3 +81,15 @@ test('failed CAS drops an obsolete verified cache before the next read',async()=
     assert.deepEqual(await store.rows(),await port.rows());
   }finally{driver.close();}
 });
+
+test('F04: a warm verified cache cannot append to same-HEAD corrupted SQLite history',async()=>{
+ const {driver,port,store}=setup();try{
+  const first=await commit(store,[structuredClone(proposal)],'fixture');await store.view();
+  const row=(await port.rowsOfElement(proposal.element_id))[0];const altered=JSON.stringify(row).replace('original','tampered');
+  assert.equal(Buffer.byteLength(altered),Buffer.byteLength(JSON.stringify(row)));
+  driver.exec('UPDATE graph_rows SET payload=? WHERE row_key=?',altered,row.row_key);
+  assert.equal(await store.quickHead(),first.commitId);
+  await assert.rejects(commit(store,[{...structuredClone(proposal),element_id:'phys:object:other'}],'fixture'),{code:'VERIFY_FAILED'});
+  assert.equal(await port.head('main'),first.commitId);await assert.rejects(store.rows(),{code:'VERIFY_FAILED'});
+ }finally{driver.close();}
+});

@@ -63,3 +63,67 @@ test('actual core enforces independent intermediate and individual UTF-8 bounds 
   const tiny=await query(store,'fixturemarker',256);assert.equal(tiny.items.length,0);assert.equal(tiny.omittedCandidates,24);
  }finally{db.close();}
 });
+
+test('F01: twenty-four obsolete lexical matches cannot exhaust distinct current seed slots',async()=>{
+ const {db,store}=open();try{
+  const entries=[episode('history-0','crowdmarker crowdmarker crowdmarker')];
+  for(let i=1;i<24;i++)entries.push(episode(`history-${i}`,'crowdmarker crowdmarker crowdmarker',{supersedes:[id(`history-${i-1}`)]},100+i));
+  entries.push(episode('terminal','replacement',{supersedes:[id('history-23')]},200),episode('independent','crowdmarker',{decision:'Independent memory'},201));
+  await commit(store,entries,actor);
+  const result=await query(store,'crowdmarker');assert.equal(result.lexicalMatches,25);assert.equal(result.distinctLexicalMatches,2);assert.equal(result.lexicalSeedLimitReached,false);assert.deepEqual(new Set(result.items.map(i=>i.elementId)),new Set([id('terminal'),id('independent')]));
+ }finally{db.close();}
+});
+test('F06: symbolic and dimensional technical terms remain distinct',async()=>{
+ const {db,store}=open();try{
+  const terms=['C++','C#','3D','R','6DOF','UE5','SHA256'];
+  await commit(store,terms.map((term,i)=>episode(`term-${i}`,term)),actor);
+  for(let i=0;i<terms.length;i++){const result=await query(store,terms[i]);assert.ok(result.items.some(x=>x.elementId===id(`term-${i}`)),terms[i]);if(i<2)assert.ok(!result.items.some(x=>x.elementId===id(`term-${1-i}`)));}
+ }finally{db.close();}
+});
+test('F05: exact concept selector resolves sibling shards at selected revision',async()=>{
+ const {db,store}=open();try{
+  const a='memory:concept:topic',b=a+'~2';
+  const concept=(element_id:string):Proposal=>({...episode('concept',''),element_id,kind:'concept',props:{name:'topic',tags:['topic']}});
+  const about=(src:string,dst:string):Proposal=>({...episode('edge',''),element_id:`agent:edge:about|${src}|${dst}`,kind:'about',src,dst,predicate:'about',props:null});
+  const old=episode('shard-old','unrelated',{entities:[a]},100),latest=episode('shard-new','different',{entities:[b]},200);
+  const first=await commit(store,[concept(a),old,about(old.element_id,a)],actor);
+  await commit(store,[concept(b),latest,about(latest.element_id,b)],actor);
+  for(const entity of [a,b]){const result=await context(store,'',3000,async()=>true,entity,{candidates:candidateLimits(3000),now:0});assert.ok(result.items.some(i=>i.elementId===old.element_id));assert.ok(result.items.some(i=>i.elementId===latest.element_id));}
+  const historic=await context(store,'',3000,async()=>true,a,{candidates:candidateLimits(3000),atCommit:first.commitId});assert.ok(!historic.items.some(i=>i.elementId===latest.element_id));
+ }finally{db.close();}
+});
+test('F09: preserve exact microsecond selection even inside one millisecond',async()=>{
+ const {db,store}=open();try{
+  await commit(store,[episode('before','marker',{},1001),episode('after','marker',{},1002)],actor);
+  const a=await query(store,'marker',3000,undefined,1001),b=await query(store,'marker',3000,undefined,1002);
+  assert.equal(a.asOf?.time,b.asOf?.time);assert.equal(a.asOf?.timeMicros,1001);assert.equal(b.asOf?.timeMicros,1002);assert.equal(a.items.length,1);assert.equal(b.items.length,2);
+ }finally{db.close();}
+});
+test('F10: inherited object properties are not relationship weights',async()=>{
+ const {db,store}=open();try{
+  const a=episode('a','alpha'),b=episode('b','beta');
+  const edge:Proposal={...episode('edge',''),element_id:`agent:edge:constructor|${a.element_id}|${b.element_id}`,kind:'constructor',predicate:'constructor',src:a.element_id,dst:b.element_id,props:null};
+  await commit(store,[a,b,edge],actor);
+  const result=await context(store,'',3000,async()=>true,a.element_id,{candidates:candidateLimits(3000)});assert.ok(result.items.some(i=>i.elementId===b.element_id));
+ }finally{db.close();}
+});
+
+test('F05: explicit concept links and named topics deduplicate and allocate a nonfull shard',async()=>{
+ const {topicLinks,TOPIC_SHARD_EDGES}=await import('../src/topic-links.ts');
+ const {snapshot}=await import('../.generated/packages/core/src/graph.js');
+ const {db,store}=open();try{
+  const root='memory:concept:topic';const concept:Proposal={...episode('concept',''),element_id:root,kind:'concept',props:{name:'topic',tags:['topic']}};
+  const episodes=Array.from({length:TOPIC_SHARD_EDGES},(_,i)=>episode(`linked-${i}`,'fixture',{entities:[root]}));
+  const about=episodes.map(e=>({...episode('edge',''),element_id:`agent:edge:about|${e.element_id}|${root}`,kind:'about',src:e.element_id,dst:root,predicate:'about',props:null}));
+  const result=await commit(store,[concept,...episodes,...about],actor);const state=snapshot(await store.rows(),result.commitId).state;
+  assert.deepEqual(topicLinks(state,[root],['topic']),{links:[root+'~2'],created:[{id:root+'~2',topic:'topic'}]});
+  assert.deepEqual(topicLinks(state,[root],[]),{links:[root+'~2'],created:[{id:root+'~2',topic:'topic'}]});
+ }finally{db.close();}
+});
+test('F07: cloud episode history reports lifecycle at the selected revision without redefining current',async()=>{
+ const {cloudHistory}=await import('../src/history.ts');const {db,store}=open();try{
+  const first=await commit(store,[episode('old','original')],actor);await commit(store,[episode('new','corrected',{supersedes:[id('old')]},200)],actor);
+  const old=await cloudHistory(store,id('old'),first.commitId),current=await cloudHistory(store,id('old'));
+  assert.equal(old.current,true);assert.equal((old as any).lifecycleStatus,'current');assert.equal(current.current,true);assert.equal((current as any).lifecycleStatus,'superseded');assert.equal((current as any).supersededBy,id('new'));
+ }finally{db.close();}
+});

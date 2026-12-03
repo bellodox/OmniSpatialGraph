@@ -24,6 +24,20 @@ export function tokenize(text: string): string[] {
   return out;
 }
 
+/** Opt-in technical tokenization: preserve symbolic language names and mixed identifiers. */
+export function technicalTokens(text: string): string[] {
+  const out: string[] = [];
+  for (const raw of text.normalize('NFC').match(/[cC](?:\+\+|#)(?![\p{L}\p{N}_])|[\p{L}\p{N}_$]+/gu) ?? []) {
+    if (/^[cC](?:\+\+|#)$/.test(raw)) { out.push(raw.toLowerCase()); continue; }
+    const normal = tokenize(raw);
+    out.push(...normal);
+    if (/\p{L}/u.test(raw) && /\p{N}/u.test(raw)) {
+      const whole = raw.toLowerCase(); if (!normal.includes(whole)) out.push(whole);
+    } else if (/^[rRcC]$/.test(raw)) out.push(raw.toLowerCase());
+  }
+  return out;
+}
+
 /** Deliberately light: collapses plural and common verb endings so "hashing" and "hash" meet. */
 function stem(word: string): string {
   if (word.length > 5 && word.endsWith('ing')) return word.slice(0, -3);
@@ -40,7 +54,7 @@ const weightOf = (row: GraphRow): number => {
     const weight = Number((JSON.parse(row.props ?? '{}') as { weight?: number }).weight ?? 1);
     return 0.15 + 0.1 * Math.min(4, Math.max(1, weight));
   }
-  return edgeWeight[row.kind] ?? 0.3;
+  return Object.hasOwn(edgeWeight, row.kind) ? edgeWeight[row.kind]! : 0.3;
 };
 
 export interface ContextItem {
@@ -81,14 +95,14 @@ const propsOf = (row: GraphRow) => JSON.parse(row.props ?? '{}') as Record<strin
 export async function context(store: GraphPort, query: string, maxTokens: number,
   stale: (path: string, sourceHash: string | null) => Promise<boolean>, entity?: string, options: ContextOptions = {}) {
   let view: HeadView;
-  let asOf: { commitId?: string; time?: string } | undefined;
+  let asOf: { commitId?: string; time?: string; timeMicros?: number } | undefined;
   if (options.atCommit !== undefined || options.atTime !== undefined) {
     const rows = await store.rows();
     const head = options.atCommit !== undefined ? resolveCommit(rows, options.atCommit) : await store.head('main');
     if (head == null) throw new OsgError('NOT_INITIALIZED', 'Graph is not initialized');
     const snap = snapshot(rows, head, options.atTime ?? null);
     view = { head, state: snap.state, commits: snap.commits };
-    asOf = { ...(options.atCommit !== undefined ? { commitId: head } : {}), ...(options.atTime !== undefined ? { time: new Date(options.atTime / 1000).toISOString() } : {}) };
+    asOf = { ...(options.atCommit !== undefined ? { commitId: head } : {}), ...(options.atTime !== undefined ? { time: new Date(options.atTime / 1000).toISOString(), ...(options.candidates ? { timeMicros: options.atTime } : {}) } : {}) };
   } else view = await headView(store, options.cache);
   const { head, state, commits } = view;
   const now = options.now ?? Date.now();
@@ -100,8 +114,10 @@ export async function context(store: GraphPort, query: string, maxTokens: number
   // Seeds: the entity itself, or the best lexical matches.
   const score = new Map<string, number>();
   const reason = new Map<string, { via: string | null; edge: string | null; hops: number; score: number; seed?: 'keyword' | 'meaning' | 'both' }>();
-  const queryTokens = [...new Set(tokenize(query))];
+  const tokensOf = options.candidates ? technicalTokens : tokenize;
+  const queryTokens = [...new Set(tokensOf(query))];
   let lexicalMatches = 0;
+  let distinctLexicalMatches = 0;
   const propsCache = new Map<string, Record<string, unknown>>();
   const props = (row: GraphRow) => { let value = propsCache.get(row.row_key); if (!value) { value = propsOf(row); propsCache.set(row.row_key, value); } return value; };
   const entityNames = (row: GraphRow): string => {
@@ -113,16 +129,61 @@ export async function context(store: GraphPort, query: string, maxTokens: number
     const p = props(row);
     return `${row.element_id} ${p.name ?? ''} ${p.path ?? ''} ${p.task ?? ''} ${p.decision ?? ''} ${p.outcome ?? ''} ${tagsOf(p)} ${entityNames(row)}`;
   };
+  // Episode lifecycle: supersession, newer episodes on the same entity, anchor drift, recency.
+  const episodes = nodes.filter((row) => row.kind === 'episode');
+  const supersededBy = new Map<string, string>();
+  const newestFirst = (a: GraphRow, b: GraphRow) => (b.observed_at ?? 0) - (a.observed_at ?? 0);
+  for (const row of [...episodes].sort(newestFirst).reverse()) {
+    if (row.status !== 'hypothesis' || row.op !== 'assert' || row.src) continue;
+    const list = props(row).supersedes;
+    if (Array.isArray(list)) for (const id of list) {
+      const target = typeof id === 'string' ? state.get(id) : undefined;
+      if (id !== row.element_id && target?.kind === 'episode' && target.status === 'hypothesis' && target.op === 'assert' && !target.src) {
+        if (options.candidates && supersededBy.has(id) && supersededBy.get(id) !== row.element_id) {
+          throw new OsgError('STATE_CONFLICT', 'Ambiguous episode supersession');
+        }
+        supersededBy.set(id, row.element_id);
+      }
+    }
+  }
+  // Memoized terminal identity, scoped to the selected revision and valid time.
+  const terminals = new Map<string, { id: string; distance: number }>();
+  const terminal = (start: string) => {
+    let id = start, distance = 0;
+    const chain = new Set<string>();
+    while (supersededBy.has(id)) {
+      const cached = terminals.get(id);
+      if (cached) { id = cached.id; distance = cached.distance; break; }
+      if (chain.has(id)) throw new OsgError('STATE_CONFLICT', 'Supersession cycle');
+      chain.add(id); id = supersededBy.get(id)!;
+    }
+    distance += chain.size;
+    let remaining = distance;
+    for (const prior of chain) terminals.set(prior, { id, distance: remaining-- });
+    return { id, distance };
+  };
+  // Recognize only the canonical cloud topic family; ordinary graph entities remain exact.
+  const selectedEntities = new Set<string>();
   if (entity !== undefined) {
-    if (state.has(entity) && !state.get(entity)!.src) { score.set(entity, 1); reason.set(entity, { via: null, edge: null, hops: 0, score: 1 }); }
+    const selected = state.get(entity);
+    if (selected && !selected.src) {
+      selectedEntities.add(entity);
+      const name = props(selected).name;
+      if (options.candidates && selected.kind === 'concept' && typeof name === 'string' && /^[a-z0-9][a-z0-9._-]{0,63}$/.test(name)) {
+        const root = `memory:concept:${name}`;
+        const sibling = (id: string) => id === root || (id.startsWith(root + '~') && /^(?:[2-9]|[1-9][0-9]+)$/.test(id.slice(root.length + 1)));
+        if (sibling(entity)) for (const row of nodes) if (row.kind === 'concept' && sibling(row.element_id) && props(row).name === name) selectedEntities.add(row.element_id);
+      }
+      for (const id of selectedEntities) { score.set(id, 1); reason.set(id, { via: null, edge: null, hops: 0, score: 1 }); }
+    }
   } else if (queryTokens.length) {
     // Cheap prefilter and document frequency by substring on the lowercased text; exact BM25 only for candidates.
-    const lowered = nodes.map((row) => textOf(row).toLowerCase());
+    const lowered = nodes.map((row) => options.candidates ? new Set(tokensOf(textOf(row))) : textOf(row).toLowerCase());
     const df = new Map<string, number>(queryTokens.map((token) => [token, 0]));
     const candidates: number[] = [];
     for (let i = 0; i < nodes.length; i++) {
       let hit = false;
-      for (const token of queryTokens) if (lowered[i]!.includes(token)) { df.set(token, df.get(token)! + 1); hit = true; }
+      for (const token of queryTokens) if (typeof lowered[i] === 'string' ? (lowered[i] as string).includes(token) : (lowered[i] as Set<string>).has(token)) { df.set(token, df.get(token)! + 1); hit = true; }
       if (hit) candidates.push(i);
     }
     const docs: Doc[] = candidates.map((i) => {
@@ -135,7 +196,7 @@ export async function context(store: GraphPort, query: string, maxTokens: number
       const heavy = episode ? `${p.task ?? ''} ${tags}` : `${p.name ?? ''} ${tags}`;
       const medium = episode ? `${p.decision ?? ''} ${entityNames(row)}` : '';
       const light = episode ? `${p.outcome ?? ''}` : `${row.element_id} ${p.path ?? ''}`;
-      const h = tokenize(heavy), m = tokenize(medium), l = tokenize(light);
+      const h = tokensOf(heavy), m = tokensOf(medium), l = tokensOf(light);
       return { row, props: p, tokens: [...h, ...h, ...h, ...m, ...m, ...l] };
     });
     const average = docs.reduce((sum, doc) => sum + doc.tokens.length, 0) / Math.max(1, docs.length);
@@ -154,8 +215,12 @@ export async function context(store: GraphPort, query: string, maxTokens: number
     });
     const top = Math.max(0, ...raw);
     lexicalMatches = raw.filter(value => value > 0).length;
-    docs.map((doc, i) => [doc, raw[i]!] as const).filter(([, value]) => value > 0).sort((a, b) => b[1] - a[1] || (a[0].row.element_id < b[0].row.element_id ? -1 : 1)).slice(0, 24)
-      .forEach(([doc, value]) => { const normalized = value / top; score.set(doc.row.element_id, normalized); reason.set(doc.row.element_id, { via: null, edge: null, hops: 0, score: normalized }); });
+    const matched = docs.map((doc, i) => [doc, raw[i]!] as const).filter(([, value]) => value > 0).sort((a, b) => b[1] - a[1] || (a[0].row.element_id < b[0].row.element_id ? -1 : 1));
+    // Strongest historical match wins for each distinct current identity, before seed cap.
+    const distinct = new Set<string>();
+    const seeds = options.candidates ? matched.filter(([doc]) => { const id = terminal(doc.row.element_id).id; if (distinct.has(id)) return false; distinct.add(id); return true; }) : matched;
+    distinctLexicalMatches = seeds.length;
+    seeds.slice(0, 24).forEach(([doc, value]) => { const normalized = value / top; score.set(doc.row.element_id, normalized); reason.set(doc.row.element_id, { via: null, edge: null, hops: 0, score: normalized }); });
   }
 
   // Optional meaning-based seeds. A vector counts only while the element still yields the text it was made from.
@@ -195,7 +260,7 @@ export async function context(store: GraphPort, query: string, maxTokens: number
     for (const id of frontier) {
       const base = score.get(id)!;
       const neighbours = adjacency.get(id) ?? [];
-      if (neighbours.length > 60 && hop > 0 && !(entity !== undefined && id === entity)) continue;
+      if (neighbours.length > 60 && hop > 0 && !selectedEntities.has(id)) continue;
       for (const link of neighbours) {
         const value = base * link.weight * 0.55;
         if (value > (score.get(link.to) ?? 0)) {
@@ -208,23 +273,6 @@ export async function context(store: GraphPort, query: string, maxTokens: number
     frontier = next;
   }
 
-  // Episode lifecycle: supersession, newer episodes on the same entity, anchor drift, recency.
-  const episodes = nodes.filter((row) => row.kind === 'episode');
-  const supersededBy = new Map<string, string>();
-  const newestFirst = (a: GraphRow, b: GraphRow) => (b.observed_at ?? 0) - (a.observed_at ?? 0);
-  for (const row of [...episodes].sort(newestFirst).reverse()) {
-    if (row.status !== 'hypothesis' || row.op !== 'assert' || row.src) continue;
-    const list = props(row).supersedes;
-    if (Array.isArray(list)) for (const id of list) {
-      const target = typeof id === 'string' ? state.get(id) : undefined;
-      if (id !== row.element_id && target?.kind === 'episode' && target.status === 'hypothesis' && target.op === 'assert' && !target.src) {
-        if (options.candidates && supersededBy.has(id) && supersededBy.get(id) !== row.element_id) {
-          throw new OsgError('STATE_CONFLICT', 'Ambiguous episode supersession');
-        }
-        supersededBy.set(id, row.element_id);
-      }
-    }
-  }
   const byEntity = new Map<string, GraphRow[]>();
   for (const row of episodes) if (!supersededBy.has(row.element_id)) {
     const list = props(row).entities;
@@ -250,13 +298,13 @@ export async function context(store: GraphPort, query: string, maxTokens: number
     return result;
   };
   const direct = new Set<string>();
-  if (entity !== undefined) for (const link of adjacency.get(entity) ?? []) if (link.kind === 'about') direct.add(link.to);
+  if (entity !== undefined) for (const id of selectedEntities) for (const link of adjacency.get(id) ?? []) if (link.kind === 'about') direct.add(link.to);
   const finalScore = (row: GraphRow) => {
     let value = score.get(row.element_id) ?? 0;
     if (row.kind === 'episode') {
       const age = Math.max(0, now - (row.observed_at ?? 0) / 1000) / day;
       value *= 1 + 0.25 * Math.pow(0.5, age / 45);
-      if (supersededBy.has(row.element_id)) value *= 0.3;
+      if (supersededBy.has(row.element_id) && !options.candidates) value *= 0.3;
       else if (anchorState(row) !== 'ok' && anchorState(row) !== null) value *= 0.85;
       if (direct.has(row.element_id)) value += 1;
     }
@@ -275,26 +323,13 @@ export async function context(store: GraphPort, query: string, maxTokens: number
     if (![maxItems, maxBytes, maxItemBytes].every(n => Number.isSafeInteger(n) && n > 0) || maxBytes < 2 || maxItemBytes > maxBytes - 2) {
       throw new OsgError('INVALID_SCHEMA', 'Invalid candidate limits');
     }
-    const terminals = new Map<string, { id: string; distance: number }>();
     const resolved = new Map<string, GraphRow>();
     for (const match of ranked) {
-      let id = match.element_id;
-      const chain = new Set<string>();
-      let distance = 0;
-      while (supersededBy.has(id)) {
-        const cached = terminals.get(id);
-        if (cached !== undefined) { id = cached.id; distance = cached.distance; break; }
-        if (chain.has(id)) throw new OsgError('STATE_CONFLICT', 'Supersession cycle');
-        chain.add(id);
-        id = supersededBy.get(id)!;
-      }
-      distance += chain.size;
-      let remaining = distance;
-      for (const prior of chain) terminals.set(prior, { id, distance: remaining-- });
+      const { id, distance } = terminal(match.element_id);
       if (resolved.has(id)) continue;
       const row = state.get(id);
       if (!row || row.src) throw new OsgError('STATE_CONFLICT', 'Missing supersession target');
-      if (!reason.has(id)) {
+      if (id !== match.element_id) {
         const inherited = reason.get(match.element_id)!;
         score.set(id, score.get(match.element_id)!);
         reason.set(id, { via: match.element_id, edge: 'supersedes', hops: inherited.hops + distance, score: inherited.score, ...(inherited.seed ? { seed: inherited.seed } : {}) });
@@ -360,11 +395,20 @@ export async function context(store: GraphPort, query: string, maxTokens: number
     return true;
   };
   if (candidateMode) {
+    // Intermediate transport bounds are independent of final context packing. Reserve
+    // room for episodes here too, so a concept-heavy graph cannot discard every memory.
+    const itemReserve = Math.ceil(candidateMode.maxItems * .45);
+    const byteReserve = Math.floor(candidateMode.maxBytes * .45);
     for (const row of ranked) {
+      if (packed.size >= itemReserve || candidateBytes >= byteReserve) break;
+      if (row.kind === 'episode') await pack(row, budget);
+    }
+    for (const row of ranked) {
+      if (packed.has(row.element_id)) continue;
       if (packed.size >= candidateMode.maxItems || !await pack(row, budget)) omittedCandidates++;
     }
-    const items = [...packed.values()];
-    return { graphCommitId: head, items, estimatedTokens: Math.ceil(candidateBytes / 4), maxTokens, omittedCandidates, lexicalMatches, lexicalSeedLimitReached: lexicalMatches >= 24, ...(asOf ? { asOf } : {}) };
+    const items = ranked.filter(row=>packed.has(row.element_id)).map(row=>packed.get(row.element_id)!);
+    return { graphCommitId: head, items, estimatedTokens: Math.ceil(candidateBytes / 4), maxTokens, omittedCandidates, lexicalMatches, distinctLexicalMatches, lexicalSeedLimitReached: distinctLexicalMatches >= 24, ...(asOf ? { asOf } : {}) };
   }
   if (entity !== undefined && ranked[0]?.element_id === entity) await pack(ranked[0], budget);
   for (const row of ranked) if (row.kind === 'episode' && !packed.has(row.element_id) && episodeBytes < reserve) await pack(row, budget);
